@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;      /* #f8fafc */
+    --foreground: 222 47% 11%;      /* #0f172a */
+
+    --card: 0 0% 100%;              /* #ffffff */
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 239 84% 67%;         /* #4f46e5 (Indigo 600) */
+    --primary-hover: 243 75% 59%;   /* #4338ca */
+    --primary-subtle: 226 100% 97%; /* #eef2ff */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 160 84% 39%;       /* #10b981 (Emerald 500) */
+    --secondary-subtle: 152 76% 96%;/* #ecfdf5 */
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 210 40% 96%;           /* #f1f5f9 (Slate 100) */
+    --muted-foreground: 215 16% 47%;/* #64748b (Slate 500) */
+
+    --accent: 226 100% 97%;         /* #eef2ff */
+    --accent-foreground: 239 84% 67%;
+
+    --destructive: 0 84% 60%;       /* #ef4444 (Red 500) */
+    --destructive-subtle: 0 86% 97%;/* #fef2f2 */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;          /* #e2e8f0 (Slate 200) */
+    --input: 214 32% 91%;
+    --ring: 239 84% 67%;
+
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    overscroll-behavior: none;
+  }
+}
+
+/* Custom Stitch Utility Classes */
+.font-display {
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Stitch Feed Card Polish */
+.feed-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px -6px rgba(99, 102, 241, 0.07);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.feed-card:hover {
+  border-color: rgba(99, 102, 241, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), 0 16px 32px -8px rgba(99, 102, 241, 0.15);
+  transform: translateY(-1px);
+}
+
+/* Stitch Glow CTA Button */
+.glow-primary-btn {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2), 0 6px 20px -2px rgba(124, 58, 237, 0.35);
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glow-primary-btn:hover {
+  background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+  box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3), 0 8px 24px -2px rgba(124, 58, 237, 0.45);
+  transform: translateY(-0.5px);
+}
+
+.glow-primary-btn:active {
+  transform: translateY(0.5px);
+}
+
+/* Code Syntax Highlighting Theme (Github Dark / Slate 900) */
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1rem;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 0.75rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #64748b;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #c084fc;
+  font-weight: 600;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable {
+  color: #fb923c;
+}
+
+.hljs-string,
+.hljs-doctag {
+  color: #34d399;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+  color: #60a5fa;
+  font-weight: 600;
+}
+
+.hljs-type,
+.hljs-class .hljs-title {
+  color: #38bdf8;
+}
+
+.hljs-tag,
+.hljs-name,
+.hljs-attribute {
+  color: #f472b6;
+}
+
+.hljs-attr {
+  color: #a78bfa;
+}
+
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: #38bdf8;
+}
+
+.hljs-built_in,
+.hljs-builtin-name {
+  color: #22d3ee;
+}
+
