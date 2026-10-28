@@ -28,9 +28,13 @@ DevQuery is a full-stack, editorial-grade developer question-and-answer platform
 - **Interactive Knowledge Taxonomies**:
   - Dedicated Tags directory (`/tags`) with real-time concept search, question counters, and instant feed filtering.
 - **Comprehensive User Profile & Reputation Engine**:
-  - Live reputation ledger tracked directly in the database (`GET /api/users/me`).
-  - Asker accept bonus (`+2`), answer author accept award (`+15`), question upvote (`+5`), answer upvote (`+10`), downvote voter penalty (`-1`), downvote author penalty (`-2`).
-  - Tabbed activity tracking for user questions and submitted answers.
+  - Built from official Google Stitch screen `72d749a75ba346ea9a9f61751f4cf9e8` ("Aarav Sharma — Profile").
+  - Dual routing support: personal profile (`/profile`) and public peer profiles (`/users/:id`).
+  - Hero profile card with online status, `@handle`, bio, rank badge (`Top 4% this month`), join/active metadata, and one-click clipboard share toast.
+  - 4 Key metric cards (Reputation growth, answer accept rate, question resolution, audience reach).
+  - Badges & Achievements showcases with Gold/Silver/Bronze counts and badge cards (`Necromancer`, `Nice Answer`, `Popular Question`, `Enlightened`).
+  - 8/4 grid featuring tabbed answers/questions/tags/activity, 7-day streak card, and activity timeline.
+  - Live reputation ledger tracked directly in the database (`GET /api/users/me` and `GET /api/users/:id/profile`).
 - **Real-Time Notifications Center**:
   - Notifications feed categorized by event (`vote`, `answer`, `accept`, `comment`).
   - Single-click "Mark all as read" (`PATCH /api/notifications/read-all`) and individual read markers.

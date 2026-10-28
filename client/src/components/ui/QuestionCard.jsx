@@ -100,15 +100,20 @@ export function QuestionCard({ question, onTagClick, className }) {
 
             {/* Author Profile + Timestamp */}
             <div className="flex items-center gap-2 text-xs text-slate-500 shrink-0">
-              <Avatar
-                src={author?.avatarUrl}
-                name={author?.name || 'Anonymous'}
-                size="sm"
-                className="ring-1 ring-slate-200"
-              />
-              <span className="font-medium text-slate-800">
-                {author?.name || 'Anonymous'}
-              </span>
+              <Link
+                to={author?._id ? `/users/${author._id}` : '/profile'}
+                className="flex items-center gap-1.5 hover:text-indigo-600 transition-colors group/author"
+              >
+                <Avatar
+                  src={author?.avatarUrl}
+                  name={author?.name || 'Anonymous'}
+                  size="sm"
+                  className="ring-1 ring-slate-200 group-hover/author:ring-indigo-300"
+                />
+                <span className="font-medium text-slate-800 group-hover/author:text-indigo-600 transition-colors">
+                  {author?.name || 'Anonymous'}
+                </span>
+              </Link>
               {author?.reputation !== undefined && (
                 <span className="px-1.5 py-0.2 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80 font-mono text-[10px] font-bold">
                   {formatMetric(author.reputation)}

@@ -44,6 +44,8 @@ export default function App() {
                 <Route path="/ask" element={<AskQuestion />} />
                 <Route path="/tags" element={<TagsDirectory />} />
                 <Route path="/profile" element={<UserProfile />} />
+                <Route path="/profile/:id" element={<UserProfile />} />
+                <Route path="/users/:id" element={<UserProfile />} />
                 <Route path="/notifications" element={<NotificationsCenter />} />
                 <Route path="/style-guide" element={<StyleGuide />} />
                 {/* 404 Route */}

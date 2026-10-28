@@ -475,7 +475,10 @@ export function QuestionDetail() {
                   </div>
 
                   {/* Author Card */}
-                  <div className="flex items-center gap-3 bg-slate-50 border border-slate-200/80 p-2.5 px-3.5 rounded-xl">
+                  <Link
+                    to={questionAuthor._id ? `/users/${questionAuthor._id}` : '/profile'}
+                    className="flex items-center gap-3 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 p-2.5 px-3.5 rounded-xl transition-colors group/author"
+                  >
                     <Avatar
                       src={questionAuthor.avatarUrl}
                       name={questionAuthor.name || 'Anonymous'}
@@ -484,7 +487,7 @@ export function QuestionDetail() {
                     />
                     <div className="flex flex-col text-left">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-medium text-xs text-slate-900">
+                        <span className="font-medium text-xs text-slate-900 group-hover/author:text-indigo-600 transition-colors">
                           {questionAuthor.name || 'Anonymous'}
                         </span>
                         {questionAuthor.role && questionAuthor.role !== 'user' && (
@@ -500,7 +503,7 @@ export function QuestionDetail() {
                         <span>• asked {formatRelativeTime(question.createdAt)}</span>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 </div>
 
                 {/* Question Comments Section */}
@@ -738,7 +741,10 @@ export function QuestionDetail() {
                         </div>
 
                         {/* Author Pill */}
-                        <div className="flex items-center gap-3 bg-slate-50 border border-slate-200/80 p-2 px-3 rounded-xl">
+                        <Link
+                          to={answerAuthor._id ? `/users/${answerAuthor._id}` : '/profile'}
+                          className="flex items-center gap-3 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 p-2 px-3 rounded-xl transition-colors group/author"
+                        >
                           <Avatar
                             src={answerAuthor.avatarUrl}
                             name={answerAuthor.name || 'Anonymous'}
@@ -747,7 +753,7 @@ export function QuestionDetail() {
                           />
                           <div className="flex flex-col text-left">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-medium text-xs text-slate-900">
+                              <span className="font-medium text-xs text-slate-900 group-hover/author:text-indigo-600 transition-colors">
                                 {answerAuthor.name || 'Anonymous'}
                               </span>
                               {answerAuthor.role && answerAuthor.role !== 'user' && (
@@ -763,7 +769,7 @@ export function QuestionDetail() {
                               <span>• answered {formatRelativeTime(answer.createdAt)}</span>
                             </div>
                           </div>
-                        </div>
+                        </Link>
                       </div>
 
                       {/* Answer Comments Section */}

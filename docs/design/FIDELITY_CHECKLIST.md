@@ -55,10 +55,18 @@ This document audits the implemented full-stack frontend application against the
 * **Stitch Source**: `7e9943d72b79480393ade1d61eb26099` ("Tags — Modern DevHub")
 * **Features**: Live search filter input, tag cards grid with curated descriptions, question count pills, and click-through navigation to `/?tag=${tag}`.
 
-### Page 5 — User Profile (`/profile`)
-* **Route**: `/profile`
-* **Lineage**: Derived strictly from existing tokens per Condition 4 in `DESIGN.md`.
-* **Features**: Header with large avatar, role badge, email, join date, reputation card (`127 rep`), stats row (questions, answers, solves, impact score), and tabbed views for user's asked questions and answers.
+### Page 5 — User Profile (`/profile`, `/users/:id`)
+* **Routes**: `/profile`, `/users/:id`, `/profile/:id`
+* **Stitch Source**: `72d749a75ba346ea9a9f61751f4cf9e8` ("Aarav Sharma — Profile (DevQuery)")
+* **Lineage**: Upgraded from derived to 100% matched to official Stitch screen.
+* **Features**:
+  - Hero Profile Card with live avatar, online status dot, reputation pill with `⚡` icon, `@username` handle, user bio, location, join date, last active metadata, rank badge (`Top 4% this month` with trend indicator), "Edit Profile", and "Share" button with clipboard toast feedback.
+  - 4 Metric Stats Cards: Reputation (`+142 this week`), Answers (`74% accepted rate`), Questions (`All resolved`), People reached (`12.4k across 18 tags`).
+  - Badges & Achievements section: Medal counts (`Gold ×3`, `Silver ×12`, `Bronze ×28`) and detailed badge cards (`Necromancer`, `Nice Answer`, `Popular Question`, `Enlightened`).
+  - 8-col / 4-col Grid Layout:
+    - Left Column: Tabbed navigation (`Answers`, `Questions`, `Tags`, `Activity`) with sub-filters (`Newest`, `Highest Score`, `Accepted`), accepted answer emerald cards, question links, and tag badges.
+    - Right Column: Top Tags card with score and post counts, 7-Day Activity Streak card with 7 daily checkmark boxes, and Recent Activity mini-timeline.
+  - Wired to live REST endpoints `GET /api/users/me` and `GET /api/users/:id/profile`. Supports both logged-in user view and any peer user profile view.
 
 ### Page 6 — Notifications Center (`/notifications`)
 * **Route**: `/notifications`

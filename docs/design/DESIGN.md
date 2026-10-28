@@ -155,7 +155,7 @@ Fonts loaded via Google Fonts CDN:
 
 * **Desktop Question Detail (`/questions/:slug`):** Directly matched against Stitch screen `cb5ff5dfa59d4504a4e6dee7daf51b4f` ("Question Detail (Priya) — Modern DevHub").
 * **Mobile Question Detail (`/questions/:slug`):** **DERIVED** per Condition 3. Stitch only provided desktop question detail and mobile feed. Mobile detail reflows the left vote column into a horizontal vote bar above post bodies, with comments stacking full-width.
-* **User Profile Page (`/profile`):** **DERIVED** per Condition 4 strictly using existing design tokens (same cards, typography, reputation pills, borders, and spacing).
+* **User Profile Page (`/profile` & `/users/:id`):** Directly matched against official Stitch screen `72d749a75ba346ea9a9f61751f4cf9e8` ("Aarav Sharma — Profile (DevQuery)"), featuring profile hero, badges & achievements, streak tracking, and 8/4 grid layout.
 * **Notifications Center (`/notifications`):** **DERIVED** per Condition 4 strictly using existing design tokens.
 * **Ask Question Page (`/ask`):** Matched against Stitch screen `40f2160a6b364406af9040e1e7f3a0bf` ("Ask a Question — Stripe Editorial").
 * **Tags Directory (`/tags`):** Matched against Stitch screen `7e9943d72b79480393ade1d61eb26099` ("Tags — Modern DevHub").
