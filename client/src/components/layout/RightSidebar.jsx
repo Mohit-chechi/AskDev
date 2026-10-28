@@ -33,17 +33,17 @@ const HOT_THREADS = [
 export function RightSidebar({ onTagClick }) {
   return (
     <aside className="w-full space-y-6">
-      {/* 1. Community Guidelines / The Art of Asking */}
+      {/* 1. Community Guidelines / The Art of Discussing */}
       <div className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-sm relative overflow-hidden">
         <div className="absolute -top-12 -right-12 w-28 h-28 bg-indigo-100/50 rounded-full blur-xl pointer-events-none" />
         <div className="flex items-center gap-2.5 mb-3">
           <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
             <Lightbulb className="w-4 h-4" />
           </div>
-          <h3 className="font-display font-bold text-base text-slate-900">The Art of Asking</h3>
+          <h3 className="font-display font-bold text-base text-slate-900">The Art of Discussing</h3>
         </div>
         <p className="text-xs text-slate-600 mb-4 leading-relaxed">
-          Great questions receive fast, production-grade resolutions. Help the community by providing:
+          High-signal discussions surface fast, production-grade resolutions. Help the community by providing:
         </p>
         <ul className="space-y-2.5 text-xs text-slate-600 mb-4">
           <li className="flex items-start gap-2">
@@ -63,7 +63,7 @@ export function RightSidebar({ onTagClick }) {
           to="/ask"
           className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary-hover font-semibold transition-colors"
         >
-          <span>Ask your question now</span>
+          <span>Start a discussion now</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   HelpCircle,
   MessageSquare,
@@ -15,8 +15,7 @@ const NAV_ITEMS = [
   {
     group: 'Feeds',
     items: [
-      { to: '/', label: 'Questions', icon: HelpCircle, exact: true },
-      { to: '/discussions', label: 'Discussions', icon: MessageSquare },
+      { to: '/', label: 'Discussions', icon: MessageSquare, exact: true },
     ],
   },
   {
@@ -29,8 +28,10 @@ const NAV_ITEMS = [
 ];
 
 export function Sidebar({ className }) {
+  const location = useLocation();
+
   return (
-    <aside className={cn('w-60 shrink-0 space-y-6 select-none', className)}>
+    <aside className={cn('w-60 xl:w-64 shrink-0 space-y-6 select-none', className)}>
       <nav className="space-y-6">
         {NAV_ITEMS.map((section) => (
           <div key={section.group} className="space-y-1.5">
@@ -40,45 +41,53 @@ export function Sidebar({ className }) {
             <div className="space-y-0.5">
               {section.items.map((item) => {
                 const Icon = item.icon;
+                const isFeedActive =
+                  item.to === '/' &&
+                  (location.pathname === '/' || location.pathname === '/discussions');
+
                 return (
                   <NavLink
                     key={item.to}
                     to={item.to}
                     end={item.exact}
-                    className={({ isActive }) =>
-                      cn(
-                        'flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all group',
-                        isActive
-                          ? 'bg-indigo-50/80 text-primary font-semibold shadow-2xs border border-indigo-100/60'
+                    className={({ isActive }) => {
+                      const active = isActive || isFeedActive;
+                      return cn(
+                        'flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all group',
+                        active
+                          ? 'bg-indigo-50/90 text-primary font-semibold shadow-2xs border border-indigo-200/60'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 border border-transparent'
-                      )
-                    }
+                      );
+                    }}
                   >
-                    {({ isActive }) => (
-                      <>
-                        <div className="flex items-center gap-2.5">
-                          <Icon
-                            className={cn(
-                              'w-4 h-4 transition-colors',
-                              isActive ? 'text-primary' : 'text-slate-400 group-hover:text-slate-600'
-                            )}
-                          />
-                          <span>{item.label}</span>
-                        </div>
-                        {item.badge && (
-                          <span
-                            className={cn(
-                              'px-1.5 py-0.2 rounded-md font-mono text-[10px] font-bold uppercase',
-                              isActive
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-slate-200/80 text-slate-600 group-hover:bg-slate-300/80'
-                            )}
-                          >
-                            {item.badge}
-                          </span>
-                        )}
-                      </>
-                    )}
+                    {({ isActive }) => {
+                      const active = isActive || isFeedActive;
+                      return (
+                        <>
+                          <div className="flex items-center gap-2.5">
+                            <Icon
+                              className={cn(
+                                'w-4 h-4 transition-colors',
+                                active ? 'text-primary' : 'text-slate-400 group-hover:text-slate-600'
+                              )}
+                            />
+                            <span>{item.label}</span>
+                          </div>
+                          {item.badge && (
+                            <span
+                              className={cn(
+                                'px-1.5 py-0.2 rounded-md font-mono text-[10px] font-bold uppercase',
+                                active
+                                  ? 'bg-indigo-600 text-white'
+                                  : 'bg-slate-200/80 text-slate-600 group-hover:bg-slate-300/80'
+                              )}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                        </>
+                      );
+                    }}
                   </NavLink>
                 );
               })}

@@ -121,7 +121,7 @@ export function QuestionCard({ question, onTagClick, className }) {
               )}
               <span className="text-slate-300">•</span>
               <span className="text-slate-400">
-                asked {formatRelativeTime(createdAt)}
+                posted {formatRelativeTime(createdAt)}
               </span>
             </div>
           </div>

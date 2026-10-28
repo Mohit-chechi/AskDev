@@ -109,9 +109,9 @@ export function QuestionsFeed() {
 
   return (
     <div className="w-full">
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        {/* Main Feed Column (72%) */}
-        <section className="w-full lg:w-[72%] min-w-0 flex flex-col space-y-6">
+      <div className="flex flex-col lg:flex-row gap-6 xl:gap-8 items-start justify-between w-full">
+        {/* Main Feed Column */}
+        <section className="flex-1 min-w-0 flex flex-col space-y-6">
           {/* Feed Header Card matching Stitch 099dec9088c44a84883cb62cc0e7f4bf */}
           <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm relative overflow-hidden">
             {/* Decorative soft gradient blob */}
@@ -121,7 +121,7 @@ export function QuestionsFeed() {
               <div className="flex flex-col">
                 <div className="flex items-center gap-3 flex-wrap">
                   <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                    {searchQuery ? 'Search Results' : currentTag ? `#${currentTag}` : 'All Questions'}
+                    {searchQuery ? 'Search Results' : currentTag ? `#${currentTag}` : 'All Discussions'}
                   </h1>
 
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold border border-slate-200/70">
@@ -134,7 +134,7 @@ export function QuestionsFeed() {
                   {searchQuery
                     ? `Showing query matches for "${searchQuery}" across title, body, and tags.`
                     : currentTag
-                    ? `Showing community questions tagged with #${currentTag}.`
+                    ? `Showing community discussions tagged with #${currentTag}.`
                     : 'Explore, debug, and contribute solutions across the collective architecture stack.'}
                 </p>
               </div>
@@ -146,7 +146,7 @@ export function QuestionsFeed() {
                   className="gap-1.5"
                 >
                   <PlusCircle className="w-4 h-4" />
-                  <span>Ask Question</span>
+                  <span>New Discussion</span>
                 </Button>
               </div>
             </div>
@@ -304,15 +304,15 @@ export function QuestionsFeed() {
                 searchQuery
                   ? `No results for "${searchQuery}"`
                   : currentTag
-                  ? `No questions under #${currentTag}`
-                  : 'No questions found'
+                  ? `No discussions under #${currentTag}`
+                  : 'No discussions found'
               }
               description={
                 searchQuery || currentTag
-                  ? 'Try broadening your search term or clearing active filters to see all community questions.'
-                  : 'Be the first developer to start a discussion and ask a question!'
+                  ? 'Try broadening your search term or clearing active filters to see all community discussions.'
+                  : 'Be the first developer to start a discussion!'
               }
-              actionLabel={searchQuery || currentTag ? 'Clear All Filters' : 'Ask Question'}
+              actionLabel={searchQuery || currentTag ? 'Clear All Filters' : 'New Discussion'}
               onAction={
                 searchQuery || currentTag
                   ? handleClearFilters
@@ -380,8 +380,8 @@ export function QuestionsFeed() {
           )}
         </section>
 
-        {/* Right Sidebar Column (28%) */}
-        <div className="w-full lg:w-[28%] shrink-0">
+        {/* Right Sidebar Column (Docked to the right edge) */}
+        <div className="w-full lg:w-80 xl:w-84 2xl:w-96 shrink-0 sticky top-24">
           <RightSidebar onTagClick={handleTagClick} />
         </div>
       </div>

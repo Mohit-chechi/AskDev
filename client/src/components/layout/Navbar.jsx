@@ -31,7 +31,7 @@ export function Navbar({ onSearch, searchQuery = '' }) {
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12">
         <div className="flex items-center justify-between h-16 gap-4">
           {/* Brand Logo & Name (DevQuery [hub]) */}
           <Link
@@ -66,7 +66,7 @@ export function Navbar({ onSearch, searchQuery = '' }) {
           </Link>
 
           {/* Search Bar */}
-          <div className="flex-1 max-w-lg hidden md:block">
+          <div className="flex-1 max-w-xl hidden md:block">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -84,7 +84,7 @@ export function Navbar({ onSearch, searchQuery = '' }) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearch?.(e.target.value)}
-                placeholder="Search questions, errors, tags... (Press '/' to focus)"
+                placeholder="Search discussions, errors, tags... (Press '/' to focus)"
                 className="w-full pl-10 pr-12 py-2 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-xl transition-all outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-slate-400 text-slate-800"
               />
               <kbd className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white border border-slate-200 rounded shadow-2xs">
@@ -95,15 +95,15 @@ export function Navbar({ onSearch, searchQuery = '' }) {
 
           {/* Right Navigation & User Actions */}
           <div className="flex items-center gap-3">
-            {/* Ask Question CTA Button */}
+            {/* New Discussion CTA Button */}
             <Button
               variant="glow"
               size="sm"
               onClick={() => navigate('/ask')}
-              className="gap-1.5 px-3.5"
+              className="gap-1.5 px-3.5 shadow-sm hover:shadow-indigo-500/25 transition-all"
             >
               <PlusCircle className="w-4 h-4" />
-              <span className="hidden sm:inline font-semibold">Ask Question</span>
+              <span className="hidden sm:inline font-semibold">New Discussion</span>
             </Button>
 
             {/* Notification Bell */}

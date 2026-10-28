@@ -28,19 +28,21 @@ export default function App() {
         {/* Top Navbar */}
         <Navbar searchQuery={searchQuery} onSearch={setSearchQuery} />
 
-        {/* Main Workspace Layout */}
-        <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          <div className="flex gap-8">
-            {/* Left Authoritative Sidebar (Hidden on small mobile) */}
+        {/* Main Workspace Layout (Edge-to-Edge Linear/Vercel standard) */}
+        <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 sm:py-8">
+          <div className="flex gap-6 xl:gap-8 items-start w-full">
+            {/* Left Authoritative Sidebar (Docked to the left edge) */}
             <div className="hidden lg:block shrink-0">
-              <Sidebar className="sticky top-24" />
+              <Sidebar className="sticky top-24 w-60 xl:w-64" />
             </div>
 
             {/* Main Stage */}
             <main className="flex-1 min-w-0">
               <Routes>
                 <Route path="/" element={<QuestionsFeed />} />
+                <Route path="/discussions" element={<QuestionsFeed />} />
                 <Route path="/questions/:slug" element={<QuestionDetail />} />
+                <Route path="/discussions/:slug" element={<QuestionDetail />} />
                 <Route path="/ask" element={<AskQuestion />} />
                 <Route path="/tags" element={<TagsDirectory />} />
                 <Route path="/profile" element={<UserProfile />} />
