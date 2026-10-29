@@ -17,7 +17,8 @@ const NAV_ITEMS = [
   {
     group: 'Feeds',
     items: [
-      { to: '/', label: 'Discussions', icon: MessageSquare, exact: true },
+      { to: '/discussions', label: 'Discussions', icon: MessageSquare, badge: 'Live' },
+      { to: '/', label: 'Questions', icon: HelpCircle, exact: true },
     ],
   },
   {
@@ -114,37 +115,53 @@ export function Sidebar({ className }) {
         ))}
       </nav>
 
-      {/* Hub Stats / Activity Box (Stitch sidebar widget) */}
-      <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50 via-indigo-50/30 to-slate-50 border border-slate-200/80 shadow-2xs space-y-3">
+      {/* Stitch Widget 1: Live Feed Pulse */}
+      <div className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-50/70 via-purple-50/40 to-slate-50 border border-indigo-100 shadow-2xs space-y-2">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-            <Activity className="w-3.5 h-3.5 text-indigo-600" />
-            <span>DevQuery Activity</span>
-          </div>
-          <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+          <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            Live Feed Pulse
+          </span>
+          <span className="text-[11px] font-mono text-indigo-600 font-bold">142 ops/s</span>
+        </div>
+        <p className="text-xs text-slate-500 leading-snug">
+          480 devs discussing across 6 live rooms.
+        </p>
+        <div className="w-full bg-indigo-200/50 rounded-full h-1.5 overflow-hidden">
+          <div
+            className="bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 h-1.5 rounded-full transition-all duration-1000"
+            style={{ width: '86%' }}
+          />
+        </div>
+      </div>
+
+      {/* Stitch Widget 2: Trending Hosts */}
+      <div className="p-3.5 rounded-2xl bg-[#f8f9fc] border border-slate-200/80 shadow-2xs space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-slate-800 flex items-center gap-1">
+            <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            Trending Hosts
           </span>
         </div>
-
-        <div className="space-y-1.5 text-[11px] font-mono">
-          <div className="flex items-center justify-between text-slate-500">
-            <span>Response rate:</span>
-            <span className="font-semibold text-emerald-600">94.2%</span>
+        <div className="space-y-2 text-xs">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-pink-500 to-rose-400 text-white text-[9px] flex items-center justify-center font-bold">
+                AP
+              </span>
+              <span className="text-slate-700 truncate font-medium text-[11px]">@alexp_dev</span>
+            </div>
+            <span className="font-mono text-[10px] text-emerald-600 font-semibold">🎙️ Hosting</span>
           </div>
-          <div className="flex items-center justify-between text-slate-500">
-            <span>Median solve:</span>
-            <span className="font-semibold text-slate-700">18 mins</span>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-500 text-white text-[9px] flex items-center justify-center font-bold">
+                SC
+              </span>
+              <span className="text-slate-700 truncate font-medium text-[11px]">@sarah_codes</span>
+            </div>
+            <span className="font-mono text-[10px] text-indigo-600 font-semibold">🔥 2.4k list</span>
           </div>
-          <div className="flex items-center justify-between text-slate-500">
-            <span>Engine mode:</span>
-            <span className="font-semibold text-indigo-600">v1.0 Live</span>
-          </div>
-        </div>
-
-        <div className="pt-2 border-t border-slate-200/60 flex items-center gap-1 text-[10px] text-slate-400">
-          <Sparkles className="w-3 h-3 text-amber-500" />
-          <span>Real-time reputation synced</span>
         </div>
       </div>
     </aside>

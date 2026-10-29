@@ -170,3 +170,26 @@ pre code.hljs {
   color: #22d3ee;
 }
 
+/* Stitch Social & Bento Discussions Enhancements */
+.story-ring-live {
+  background: conic-gradient(from 180deg at 50% 50%, #f43f5e 0deg, #ec4899 90deg, #8b5cf6 180deg, #3b82f6 270deg, #f43f5e 360deg);
+}
+.story-ring-audio {
+  background: conic-gradient(from 0deg at 50% 50%, #10b981 0deg, #06b6d4 120deg, #6366f1 240deg, #10b981 360deg);
+}
+.story-ring-hot {
+  background: conic-gradient(from 45deg at 50% 50%, #f97316 0deg, #ef4444 140deg, #a855f7 280deg, #f97316 360deg);
+}
+.standout-halo {
+  box-shadow: 0 0 35px -5px rgba(99, 102, 241, 0.38), 0 0 0 2px rgba(99, 102, 241, 0.85);
+  animation: glowPulse 3s ease-in-out infinite alternate;
+}
+@keyframes glowPulse {
+  0% {
+    box-shadow: 0 0 24px -6px rgba(99, 102, 241, 0.3), 0 0 0 1.5px rgba(99, 102, 241, 0.7);
+  }
+  100% {
+    box-shadow: 0 0 38px -2px rgba(124, 58, 237, 0.45), 0 0 0 2.5px rgba(124, 58, 237, 0.95);
+  }
+}
+

@@ -9,6 +9,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Toaster } from '@/components/ui/Toaster';
 import { StyleGuide } from '@/pages/StyleGuide';
 import { QuestionsFeed } from '@/pages/QuestionsFeed';
+import { DiscussionsFeed } from '@/pages/DiscussionsFeed';
 import { QuestionDetail } from '@/pages/QuestionDetail';
 import { AskQuestion } from '@/pages/AskQuestion';
 import { TagsDirectory } from '@/pages/TagsDirectory';
@@ -59,7 +60,7 @@ export default function App() {
             <main className="flex-1 min-w-0 transition-all duration-300">
               <Routes>
                 <Route path="/" element={<QuestionsFeed />} />
-                <Route path="/discussions" element={<QuestionsFeed />} />
+                <Route path="/discussions" element={<DiscussionsFeed />} />
                 <Route path="/questions/:slug" element={<QuestionDetail />} />
                 <Route path="/discussions/:slug" element={<QuestionDetail />} />
                 <Route path="/ask" element={<AskQuestion />} />
