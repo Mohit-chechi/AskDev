@@ -1,169 +1,382 @@
-import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import React, { useState } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Menu,
+  Home,
+  TrendingUp,
+  Newspaper,
+  BookOpen,
+  Plus,
+  ChevronDown,
+  ChevronUp,
+  Settings,
+  Info,
+  Megaphone,
+  Code2,
+  Zap,
   HelpCircle,
+  FileText,
+  Briefcase,
+  Mic,
   MessageSquare,
   Tag,
-  Users,
   Bookmark,
-  Activity,
-  Sparkles,
-  PanelLeftClose,
-  Flame,
+  Terminal,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLayoutStore } from '@/store/useLayoutStore';
-
-const NAV_ITEMS = [
-  {
-    group: 'Feeds',
-    items: [
-      { to: '/discussions', label: 'Discussions', icon: MessageSquare, badge: 'Live' },
-      { to: '/', label: 'Questions', icon: HelpCircle, exact: true },
-    ],
-  },
-  {
-    group: 'Community',
-    items: [
-      { to: '/tags', label: 'Tags', icon: Tag },
-      { to: '/bookmarks', label: 'Bookmarks', icon: Bookmark },
-    ],
-  },
-];
+import { toast } from '@/components/ui/Toaster';
 
 export function Sidebar({ className }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { toggleLeftSidebar } = useLayoutStore();
 
+  // Collapsible accordion state for sections matching Image 3
+  const [openSections, setOpenSections] = useState({
+    devHub: true,
+    customFeeds: true,
+    communities: true,
+    resources: true,
+  });
+
+  const toggleSection = (key) => {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  // Check if Home is active (default route /)
+  const isHomeActive = location.pathname === '/';
+  const isDiscussionsActive = location.pathname === '/discussions';
+
   return (
-    <aside className={cn('w-60 xl:w-64 shrink-0 space-y-5 select-none', className)}>
-      {/* Quick Collapse Header */}
-      <div className="flex items-center justify-between px-3 pb-1">
-        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
-          Navigation
-        </span>
+    <aside
+      className={cn(
+        'w-60 xl:w-64 shrink-0 pb-12 select-none text-slate-700 text-sm font-sans',
+        className
+      )}
+    >
+      {/* Top Hamburger Menu Button matching Image 3 */}
+      <div className="px-3 pb-3 pt-1 flex items-center">
         <button
           type="button"
           onClick={toggleLeftSidebar}
-          className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-          title="Collapse Sidebar (Ctrl+B)"
+          className="p-1.5 -ml-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+          title="Toggle Navigation Menu"
         >
-          <PanelLeftClose className="w-4 h-4" />
+          <Menu className="w-5 h-5 text-slate-600" />
         </button>
       </div>
 
-      <nav className="space-y-6">
-        {NAV_ITEMS.map((section) => (
-          <div key={section.group} className="space-y-1.5">
-            <h4 className="px-3 text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
-              {section.group}
-            </h4>
-            <div className="space-y-0.5">
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const isFeedActive =
-                  item.to === '/' &&
-                  (location.pathname === '/' || location.pathname === '/discussions');
-
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.exact}
-                    className={({ isActive }) => {
-                      const active = isActive || isFeedActive;
-                      return cn(
-                        'flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all group',
-                        active
-                          ? 'bg-indigo-50/90 text-primary font-semibold shadow-2xs border border-indigo-200/60'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 border border-transparent'
-                      );
-                    }}
-                  >
-                    {({ isActive }) => {
-                      const active = isActive || isFeedActive;
-                      return (
-                        <>
-                          <div className="flex items-center gap-2.5">
-                            <Icon
-                              className={cn(
-                                'w-4 h-4 transition-colors',
-                                active ? 'text-primary' : 'text-slate-400 group-hover:text-slate-600'
-                              )}
-                            />
-                            <span>{item.label}</span>
-                          </div>
-                          {item.badge && (
-                            <span
-                              className={cn(
-                                'px-1.5 py-0.2 rounded-md font-mono text-[10px] font-bold uppercase',
-                                active
-                                  ? 'bg-indigo-600 text-white'
-                                  : 'bg-slate-200/80 text-slate-600 group-hover:bg-slate-300/80'
-                              )}
-                            >
-                              {item.badge}
-                            </span>
-                          )}
-                        </>
-                      );
-                    }}
-                  </NavLink>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      {/* Stitch Widget 1: Live Feed Pulse */}
-      <div className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-50/70 via-purple-50/40 to-slate-50 border border-indigo-100 shadow-2xs space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Live Feed Pulse
-          </span>
-          <span className="text-[11px] font-mono text-indigo-600 font-bold">142 ops/s</span>
-        </div>
-        <p className="text-xs text-slate-500 leading-snug">
-          480 devs discussing across 6 live rooms.
-        </p>
-        <div className="w-full bg-indigo-200/50 rounded-full h-1.5 overflow-hidden">
-          <div
-            className="bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 h-1.5 rounded-full transition-all duration-1000"
-            style={{ width: '86%' }}
+      {/* Primary Navigation Stack matching Image 3 */}
+      <div className="space-y-1 px-1">
+        {/* 1. Home (Pill shaped active background) */}
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) =>
+            cn(
+              'flex items-center gap-3.5 px-3.5 py-2 rounded-2xl font-medium transition-all cursor-pointer',
+              isActive || isHomeActive
+                ? 'bg-emerald-50/90 text-emerald-800 font-semibold shadow-2xs border border-emerald-200/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            )
+          }
+        >
+          <Home
+            className={cn(
+              'w-4 h-4',
+              isHomeActive ? 'text-emerald-600 fill-emerald-600' : 'text-slate-500'
+            )}
           />
-        </div>
+          <span>Home</span>
+        </NavLink>
+
+        {/* 2. Popular (Discussions Feed) */}
+        <NavLink
+          to="/discussions"
+          className={({ isActive }) =>
+            cn(
+              'flex items-center gap-3.5 px-3.5 py-2 rounded-2xl font-medium transition-all cursor-pointer',
+              isActive || isDiscussionsActive
+                ? 'bg-indigo-50/90 text-primary font-semibold shadow-2xs border border-indigo-200/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            )
+          }
+        >
+          <TrendingUp
+            className={cn(
+              'w-4 h-4',
+              isDiscussionsActive ? 'text-primary' : 'text-slate-500'
+            )}
+          />
+          <span>Popular</span>
+        </NavLink>
+
+        {/* 3. News */}
+        <button
+          type="button"
+          onClick={() => {
+            navigate('/discussions');
+            toast.info('Viewing latest news & engineering drops');
+          }}
+          className="w-full text-left flex items-center gap-3.5 px-3.5 py-2 rounded-2xl font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-all cursor-pointer"
+        >
+          <Newspaper className="w-4 h-4 text-slate-500" />
+          <span>News</span>
+        </button>
+
+        {/* 4. Explore (Tags & Topics) */}
+        <NavLink
+          to="/tags"
+          className={({ isActive }) =>
+            cn(
+              'flex items-center gap-3.5 px-3.5 py-2 rounded-2xl font-medium transition-all cursor-pointer',
+              isActive
+                ? 'bg-indigo-50/90 text-primary font-semibold shadow-2xs border border-indigo-200/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            )
+          }
+        >
+          <BookOpen className="w-4 h-4 text-slate-500" />
+          <span>Explore</span>
+        </NavLink>
+
+        {/* 5. Start a community */}
+        <button
+          type="button"
+          onClick={() => {
+            navigate('/ask');
+            toast.success('Community creator wizard ready. Name your hub!');
+          }}
+          className="w-full text-left flex items-center gap-3.5 px-3.5 py-2 rounded-2xl font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-all cursor-pointer"
+        >
+          <Plus className="w-4 h-4 text-slate-500" />
+          <span>Start a community</span>
+        </button>
       </div>
 
-      {/* Stitch Widget 2: Trending Hosts */}
-      <div className="p-3.5 rounded-2xl bg-[#f8f9fc] border border-slate-200/80 shadow-2xs space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-800 flex items-center gap-1">
-            <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-            Trending Hosts
-          </span>
-        </div>
-        <div className="space-y-2 text-xs">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-pink-500 to-rose-400 text-white text-[9px] flex items-center justify-center font-bold">
-                AP
+      <div className="my-3 border-t border-slate-100" />
+
+      {/* SECTION 1: DEV HUB & TOOLS ⌵ */}
+      <div className="space-y-1">
+        <button
+          type="button"
+          onClick={() => toggleSection('devHub')}
+          className="w-full flex items-center justify-between px-3.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+        >
+          <span>DEV HUB &amp; TOOLS</span>
+          <ChevronDown
+            className={cn(
+              'w-3.5 h-3.5 text-slate-400 transition-transform duration-200',
+              !openSections.devHub && '-rotate-90'
+            )}
+          />
+        </button>
+
+        {openSections.devHub && (
+          <div className="space-y-0.5 px-1 animate-in fade-in-50 duration-200">
+            <NavLink
+              to="/discussions"
+              className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium transition-all"
+            >
+              <MessageSquare className="w-4 h-4 text-slate-400" />
+              <span>Discussions Stream</span>
+              <span className="ml-auto text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded-full bg-indigo-600 text-white">
+                Live
               </span>
-              <span className="text-slate-700 truncate font-medium text-[11px]">@alexp_dev</span>
-            </div>
-            <span className="font-mono text-[10px] text-emerald-600 font-semibold">🎙️ Hosting</span>
+            </NavLink>
+
+            <NavLink
+              to="/tags"
+              className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium transition-all"
+            >
+              <Tag className="w-4 h-4 text-slate-400" />
+              <span>Tags Index</span>
+            </NavLink>
+
+            <NavLink
+              to="/bookmarks"
+              className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium transition-all"
+            >
+              <Bookmark className="w-4 h-4 text-slate-400" />
+              <span>Bookmarks</span>
+            </NavLink>
           </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-500 text-white text-[9px] flex items-center justify-center font-bold">
-                SC
+        )}
+      </div>
+
+      <div className="my-3 border-t border-slate-100" />
+
+      {/* SECTION 2: CUSTOM FEEDS ⌵ */}
+      <div className="space-y-1">
+        <button
+          type="button"
+          onClick={() => toggleSection('customFeeds')}
+          className="w-full flex items-center justify-between px-3.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+        >
+          <span>CUSTOM FEEDS</span>
+          <ChevronDown
+            className={cn(
+              'w-3.5 h-3.5 text-slate-400 transition-transform duration-200',
+              !openSections.customFeeds && '-rotate-90'
+            )}
+          />
+        </button>
+
+        {openSections.customFeeds && (
+          <div className="px-1 animate-in fade-in-50 duration-200">
+            <button
+              type="button"
+              onClick={() => toast.success('Custom Feed Builder: Filter by tag, velocity & language.')}
+              className="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4 text-slate-400" />
+              <span>Create Custom Feed</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="my-3 border-t border-slate-100" />
+
+      {/* SECTION 3: COMMUNITIES ⌵ */}
+      <div className="space-y-1">
+        <button
+          type="button"
+          onClick={() => toggleSection('communities')}
+          className="w-full flex items-center justify-between px-3.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+        >
+          <span>COMMUNITIES</span>
+          <ChevronDown
+            className={cn(
+              'w-3.5 h-3.5 text-slate-400 transition-transform duration-200',
+              !openSections.communities && '-rotate-90'
+            )}
+          />
+        </button>
+
+        {openSections.communities && (
+          <div className="px-1 animate-in fade-in-50 duration-200">
+            <button
+              type="button"
+              onClick={() => toast.info('Managing your subscribed communities & hubs.')}
+              className="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium transition-all cursor-pointer"
+            >
+              <Settings className="w-4 h-4 text-slate-400" />
+              <span>Manage Communities</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="my-3 border-t border-slate-100" />
+
+      {/* SECTION 4: RESOURCES ⌵ */}
+      <div className="space-y-1">
+        <button
+          type="button"
+          onClick={() => toggleSection('resources')}
+          className="w-full flex items-center justify-between px-3.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+        >
+          <span>RESOURCES</span>
+          <ChevronDown
+            className={cn(
+              'w-3.5 h-3.5 text-slate-400 transition-transform duration-200',
+              !openSections.resources && '-rotate-90'
+            )}
+          />
+        </button>
+
+        {openSections.resources && (
+          <div className="space-y-0.5 px-1 animate-in fade-in-50 duration-200 text-xs sm:text-sm font-medium text-slate-600">
+            {/* 1. About AskDev */}
+            <button
+              type="button"
+              onClick={() => toast.info('AskDev: The social engineering & developer Q&A ecosystem.')}
+              className="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <Info className="w-4 h-4 text-slate-400" />
+              <span>About AskDev</span>
+            </button>
+
+            {/* 2. Advertise */}
+            <button
+              type="button"
+              onClick={() => toast.info('Sponsorships & dev tool spotlights: partner@askdev.com')}
+              className="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <Megaphone className="w-4 h-4 text-slate-400" />
+              <span>Advertise</span>
+            </button>
+
+            {/* 3. Developer Platform */}
+            <button
+              type="button"
+              onClick={() => toast.info('API Docs & SDK access enabled for developers.')}
+              className="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <Code2 className="w-4 h-4 text-slate-400" />
+              <span>Developer Platform</span>
+            </button>
+
+            {/* 4. AskDev Pro [BETA] */}
+            <button
+              type="button"
+              onClick={() => toast.success('AskDev Pro Beta: AI debugging, private war rooms & flamegraph analyzer.')}
+              className="w-full text-left flex items-center justify-between px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer group"
+            >
+              <div className="flex items-center gap-3">
+                <Zap className="w-4 h-4 text-emerald-600 fill-emerald-600" />
+                <span className="text-slate-800 font-semibold group-hover:text-emerald-700">
+                  AskDev Pro
+                </span>
+              </div>
+              <span className="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold tracking-tight">
+                BETA
               </span>
-              <span className="text-slate-700 truncate font-medium text-[11px]">@sarah_codes</span>
-            </div>
-            <span className="font-mono text-[10px] text-indigo-600 font-semibold">🔥 2.4k list</span>
+            </button>
+
+            {/* 5. Help */}
+            <button
+              type="button"
+              onClick={() => toast.info('Knowledge base, FAQs & guidelines available.')}
+              className="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <HelpCircle className="w-4 h-4 text-slate-400" />
+              <span>Help</span>
+            </button>
+
+            {/* 6. Blog */}
+            <button
+              type="button"
+              onClick={() => toast.info('AskDev Engineering Blog: Deep dives on database kernels.')}
+              className="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <FileText className="w-4 h-4 text-slate-400" />
+              <span>Blog</span>
+            </button>
+
+            {/* 7. Careers */}
+            <button
+              type="button"
+              onClick={() => toast.info('We are hiring distributed systems engineers!')}
+              className="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <Briefcase className="w-4 h-4 text-slate-400" />
+              <span>Careers</span>
+            </button>
+
+            {/* 8. Press */}
+            <button
+              type="button"
+              onClick={() => toast.info('Press kit and brand assets.')}
+              className="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <Mic className="w-4 h-4 text-slate-400" />
+              <span>Press</span>
+            </button>
           </div>
-        </div>
+        )}
       </div>
     </aside>
   );
