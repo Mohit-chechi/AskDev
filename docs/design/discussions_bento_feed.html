@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
+.font-display { font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: -0.025em; }
+.font-mono-code { font-family: 'JetBrains Mono', monospace; }
+.glow-primary-btn {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2), 0 6px 20px -2px rgba(124, 58, 237, 0.35);
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+.glow-primary-btn:hover {
+  background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+  box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3), 0 8px 24px -2px rgba(124, 58, 237, 0.45);
+}
+.story-ring-live {
+  background: conic-gradient(from 180deg at 50% 50%, #f43f5e 0deg, #ec4899 90deg, #8b5cf6 180deg, #3b82f6 270deg, #f43f5e 360deg);
+}
+.story-ring-audio {
+  background: conic-gradient(from 0deg at 50% 50%, #10b981 0deg, #06b6d4 120deg, #6366f1 240deg, #10b981 360deg);
+}
+.story-ring-hot {
+  background: conic-gradient(from 45deg at 50% 50%, #f97316 0deg, #ef4444 140deg, #a855f7 280deg, #f97316 360deg);
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.standout-halo {
+  box-shadow: 0 0 35px -5px rgba(99, 102, 241, 0.38), 0 0 0 2px rgba(99, 102, 241, 0.85);
+  animation: glowPulse 3s ease-in-out infinite alternate;
+}
+@keyframes glowPulse {
+  0% { box-shadow: 0 0 24px -6px rgba(99, 102, 241, 0.3), 0 0 0 1.5px rgba(99, 102, 241, 0.7); }
+  100% { box-shadow: 0 0 38px -2px rgba(124, 58, 237, 0.45), 0 0 0 2.5px rgba(124, 58, 237, 0.95); }
+}
+</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary-fixed":"#e2dfff","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","error":"#ba1a1a","surface-dim":"#d2d9f4","tertiary-fixed-dim":"#c0c1ff","secondary-fixed":"#6ffbbe","outline":"#777587","on-primary-container":"#dad7ff","on-tertiary":"#ffffff","on-error-container":"#93000a","surface-variant":"#dae2fd","on-secondary-fixed-variant":"#005236","secondary":"#006c49","on-tertiary-fixed-variant":"#2f2ebe","surface":"#faf8ff","on-tertiary-container":"#d9d8ff","tertiary":"#3130c0","surface-container-low":"#f2f3ff","inverse-surface":"#283044","background":"#faf8ff","primary-container":"#4f46e5","on-error":"#ffffff","on-secondary-container":"#00714d","surface-container-highest":"#dae2fd","tertiary-container":"#4b4dd8","error-container":"#ffdad6","inverse-on-surface":"#eef0ff","on-secondary-fixed":"#002113","secondary-container":"#6cf8bb","surface-bright":"#faf8ff","on-tertiary-fixed":"#07006c","tertiary-fixed":"#e1e0ff","primary":"#3525cd","surface-container-lowest":"#ffffff","on-primary":"#ffffff","on-primary-fixed":"#0f0069","on-background":"#131b2e","on-secondary":"#ffffff","on-surface-variant":"#464555","primary-fixed-dim":"#c3c0ff","surface-container-high":"#e2e7ff","secondary-fixed-dim":"#4edea3","on-surface":"#131b2e","on-primary-fixed-variant":"#3323cc","surface-container":"#eaedff","outline-variant":"#c7c4d8"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-lg":"1.5rem","gutter":"1.5rem","margin":"1.5rem","space-xs":"0.25rem","space-md":"1rem","space-xl":"2rem","space-sm":"0.5rem"},fontFamily:{"body-md":["Inter"],"headline-md":["Inter"],"headline-lg":["Inter"],"label-sm":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"headline-xl-mobile":["Inter"],"body-lg":["Inter"],"headline-xl":["Inter"],"body-sm":["Inter"],"label-lg":["Inter"]},fontSize:{"body-md":["0.875rem",{"lineHeight":"1.375rem","fontWeight":"400"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","fontWeight":"600"}],"headline-lg":["1.5rem",{"lineHeight":"2rem","fontWeight":"600"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","fontWeight":"500"}],"headline-sm":["1.125rem",{"lineHeight":"1.5rem","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","fontWeight":"500"}],"headline-xl-mobile":["1.5rem",{"lineHeight":"2rem","fontWeight":"700"}],"body-lg":["1rem",{"lineHeight":"1.625rem","fontWeight":"400"}],"headline-xl":["2rem",{"lineHeight":"2.5rem","fontWeight":"700"}],"body-sm":["0.75rem",{"lineHeight":"1.125rem","fontWeight":"400"}],"label-lg":["0.875rem",{"lineHeight":"1.25rem","fontWeight":"600"}]}}}};</script></head><body class="bg-[#faf8ff] font-body-md text-on-surface antialiased selection:bg-indigo-500/20 selection:text-indigo-900"><header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80"><div class="h-16 w-full px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-3 shrink-0"><a class="flex items-center gap-3 text-slate-900 no-underline" data-path="questions-feed" href="#"><div class="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/25 ring-1 ring-white/30"><span class="material-symbols-outlined text-xl">terminal</span><span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-white"></span></div><span class="font-display font-bold text-xl text-slate-900 tracking-tight flex items-center gap-1.5">DevQuery <span class="px-1.5 py-0.5 text-[10px] font-mono-code font-bold uppercase rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/60">Social</span></span></a></div><div class="flex-1 max-w-2xl hidden md:flex items-center"><div class="w-full relative flex items-center group"><span class="material-symbols-outlined absolute left-3.5 text-slate-400 group-focus-within:text-indigo-600 text-base select-none pointer-events-none transition-colors">search</span><input class="w-full pl-10 pr-12 py-2 bg-slate-100/80 hover:bg-slate-100 border border-slate-200 rounded-xl font-body-sm text-body-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-inner/5" placeholder="Explore live audio rooms, code drops, hot takes..." type="search"/><kbd class="absolute right-3 px-1.5 py-0.5 bg-white border border-slate-200 rounded font-mono-code text-[10px] font-medium text-slate-400 shadow-2xs select-none">⌘K</kbd></div></div><div class="flex items-center gap-space-sm shrink-0"><a class="glow-primary-btn inline-flex items-center gap-1.5 px-4 py-2 text-white font-label-lg text-label-lg rounded-xl transition-all cursor-pointer shadow-sm hover:scale-[1.02] active:scale-[0.98]" data-path="ask-question" href="#"><span class="material-symbols-outlined text-base">campaign</span><span>Broadcast Take</span></a><button aria-label="Notifications" class="relative p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors" type="button"><span class="material-symbols-outlined text-xl">notifications</span><span class="absolute top-2 right-2 w-2 h-2 bg-pink-500 rounded-full ring-2 ring-white"></span></button><a class="shrink-0 ml-1 ring-2 ring-indigo-500/30 ring-offset-2 rounded-full transition-transform hover:scale-105" data-path="user-profile" href="#"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7z_rOJVIGGJpQy-OHrIqKOatlVEVDkxvxGQCvIhAyigUdN9fco_IQsRNJHK-uRvH1SNW_tMOPGoQifCXV_UdbirlRxeWjTelQ0sQjTxKwfOHW_1UVXM-lO_ILVnmssRt649CYCKHem-ACg5EMs-v6ZzIOovbVBXBu3lda1j35nclj3LLkGhQZ2Knu-AUZKsmUZlXGJBlouFxzusndYAp6O1v_DUmTarFr1mZecbQ"/></a></div></div><div class="h-[2px] w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500"></div></header><aside class="fixed left-0 top-[66px] bottom-0 w-60 bg-white/90 backdrop-blur-sm border-r border-slate-200/80 z-40 overflow-y-auto"><div class="py-space-md px-3 flex flex-col gap-space-sm"><div class="flex flex-col gap-1"><span class="px-3 py-1 font-mono-code text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Feeds</span><nav class="flex flex-col gap-1"><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-label-md text-label-md transition-colors" data-path="questions-feed" href="#"><span class="material-symbols-outlined text-lg text-slate-400">help</span><span>Questions</span></a></nav></div><div class="my-1 border-t border-slate-100"></div><div class="flex flex-col gap-1"><span class="px-3 py-1 font-mono-code text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Community</span><nav class="flex flex-col gap-1"><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-label-md text-label-md transition-colors" data-path="tags" href="#"><span class="material-symbols-outlined text-lg text-slate-400">tag</span><span>Tags</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-label-md text-label-md transition-colors" data-path="communities-hub" href="#"><span class="material-symbols-outlined text-lg text-slate-400">groups</span><span>Communities</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-indigo-50/80 text-indigo-700 font-semibold border-l-2 border-indigo-600 pl-2.5 font-label-md text-label-md transition-colors shadow-xs" data-path="discussions" href="#"><span class="material-symbols-outlined text-lg text-indigo-600" style="font-variation-settings: 'FILL' 1;">forum</span><span>Discussions</span><span class="ml-auto text-[10px] font-mono-code font-bold uppercase px-1.5 py-0.5 rounded-full bg-indigo-600 text-white">Live</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-label-md text-label-md transition-colors" data-path="leaderboard" href="#"><span class="material-symbols-outlined text-lg text-slate-400">emoji_events</span><span>Leaderboard</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-label-md text-label-md transition-colors" data-path="bookmarks" href="#"><span class="material-symbols-outlined text-lg text-slate-400">bookmark</span><span>Bookmarks</span></a></nav></div><div class="mt-4 flex flex-col gap-3"><div class="p-3 rounded-xl bg-gradient-to-br from-indigo-50/70 to-purple-50/50 border border-indigo-100 shadow-2xs"><div class="flex items-center justify-between mb-2"><span class="font-headline-sm text-label-md font-semibold text-slate-800 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Live Feed Pulse</span><span class="text-[11px] font-mono-code text-indigo-600 font-bold">142 ops/s</span></div><p class="text-body-sm text-slate-500 leading-snug mb-2">480 devs discussing across 6 live rooms.</p><div class="w-full bg-indigo-200/50 rounded-full h-1.5 overflow-hidden"><div class="bg-gradient-to-r from-indigo-500 to-pink-500 h-1.5 rounded-full" style="width: 86%"></div></div></div><div class="p-3 rounded-xl bg-[#f8f9fc] border border-slate-200/80 shadow-2xs"><div class="flex items-center justify-between mb-2"><span class="font-headline-sm text-label-md font-semibold text-slate-800 flex items-center gap-1"><span class="material-symbols-outlined text-sm text-amber-500" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>Trending Hosts</span></div><div class="space-y-2"><div class="flex items-center justify-between text-body-sm"><div class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-full bg-gradient-to-tr from-pink-500 to-rose-400 text-white text-[9px] flex items-center justify-center font-bold">AP</span><span class="text-slate-700 truncate font-medium text-[12px]">@alexp_dev</span></div><span class="font-mono-code text-[11px] text-emerald-600 font-semibold">🎙️ Hosting</span></div><div class="flex items-center justify-between text-body-sm"><div class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-500 text-white text-[9px] flex items-center justify-center font-bold">SC</span><span class="text-slate-700 truncate font-medium text-[12px]">@sarah_codes</span></div><span class="font-mono-code text-[11px] text-indigo-600 font-semibold">🔥 2.4k list</span></div></div></div></div></div></aside><div class="pl-60"><main class="relative pt-16 w-full min-h-screen bg-[#faf8ff]"><div class="flex flex-col w-full pb-20">
+<!-- Story Rails + Explore Header Container -->
+<div class="w-full max-w-[1520px] mx-auto px-6 pt-6">
+<!-- TOP "Live Rooms & Audio Spaces / Hot Topics" Story Rail -->
+<div class="relative bg-white/80 backdrop-blur-md rounded-2xl border border-slate-200/80 p-4 shadow-sm mb-6 overflow-hidden">
+<div class="flex items-center justify-between mb-3 px-1">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-pink-100 text-pink-600">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">sensors</span>
+</span>
+<h2 class="font-display font-semibold text-sm text-slate-800 tracking-tight">Live Rooms &amp; Hot Topics</h2>
+<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 font-mono-code text-[10px] font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span> LIVE NOW
+        </span>
+</div>
+<div class="flex items-center gap-1.5 text-xs text-slate-500 font-mono-code">
+<span>Slide to explore</span>
+<span class="material-symbols-outlined text-sm text-slate-400">arrow_forward</span>
+</div>
+</div>
+<!-- Story Rail Scroll Area -->
+<div class="flex items-center gap-4 overflow-x-auto no-scrollbar py-1 px-1">
+<!-- Story 1: DeepSeek v3 RFC (Live Room) -->
+<a class="group shrink-0 flex flex-col items-center gap-1.5 focus:outline-none text-center" href="#">
+<div class="relative p-[2.5px] rounded-full story-ring-live animate-pulse transition-transform group-hover:scale-105 group-active:scale-95 shadow-md shadow-rose-500/20">
+<div class="bg-white p-[2px] rounded-full">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-slate-900 to-indigo-950 flex flex-col items-center justify-center text-white relative overflow-hidden">
+<span class="text-lg">🔴</span>
+<span class="text-[9px] font-mono-code font-bold tracking-tighter text-rose-300">RFC</span>
+</div>
+</div>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<span class="w-20 truncate text-[11px] font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">DeepSeek v3 RFC</span>
+<span class="text-[10px] font-mono-code text-rose-600 font-bold -mt-1">142 listening</span>
+</a>
+<!-- Story 2: React 19 Action Pitfalls (Hot Debate) -->
+<a class="group shrink-0 flex flex-col items-center gap-1.5 focus:outline-none text-center" href="#">
+<div class="relative p-[2.5px] rounded-full story-ring-hot transition-transform group-hover:scale-105 group-active:scale-95 shadow-md shadow-orange-500/20">
+<div class="bg-white p-[2px] rounded-full">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-500 to-rose-500 flex flex-col items-center justify-center text-white relative">
+<span class="text-xl">🔥</span>
+<span class="text-[8px] font-mono-code font-bold tracking-tighter uppercase text-amber-100">React 19</span>
+</div>
+</div>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-amber-500 ring-2 ring-white flex items-center justify-center text-[8px] text-white font-bold">⚡</span>
+</div>
+<span class="w-20 truncate text-[11px] font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">React 19 Pitfalls</span>
+<span class="text-[10px] font-mono-code text-slate-500 -mt-1">89 replies</span>
+</a>
+<!-- Story 3: Rust Memory Hack (Audio Space) -->
+<a class="group shrink-0 flex flex-col items-center gap-1.5 focus:outline-none text-center" href="#">
+<div class="relative p-[2.5px] rounded-full story-ring-audio transition-transform group-hover:scale-105 group-active:scale-95 shadow-md shadow-cyan-500/20">
+<div class="bg-white p-[2px] rounded-full">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-teal-600 to-indigo-700 flex flex-col items-center justify-center text-white relative">
+<span class="text-xl">🎙️</span>
+<span class="text-[8px] font-mono-code font-bold tracking-tighter uppercase text-emerald-200">Rust Arena</span>
+</div>
+</div>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<span class="w-20 truncate text-[11px] font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">Rust Memory Hack</span>
+<span class="text-[10px] font-mono-code text-emerald-600 font-bold -mt-1">🎙️ Stage open</span>
+</a>
+<!-- Story 4: pgvector vs Pinecone (Benchmark Battle) -->
+<a class="group shrink-0 flex flex-col items-center gap-1.5 focus:outline-none text-center" href="#">
+<div class="relative p-[2.5px] rounded-full story-ring-live transition-transform group-hover:scale-105 group-active:scale-95 shadow-md shadow-indigo-500/20">
+<div class="bg-white p-[2px] rounded-full">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-700 to-violet-800 flex flex-col items-center justify-center text-white relative">
+<span class="text-xl">⚡</span>
+<span class="text-[8px] font-mono-code font-bold tracking-tighter uppercase text-indigo-200">pgvector</span>
+</div>
+</div>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<span class="w-20 truncate text-[11px] font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">pgvector vs Pine</span>
+<span class="text-[10px] font-mono-code text-indigo-600 font-bold -mt-1">64 engaging</span>
+</a>
+<!-- Story 5: CrowdStrike Post-Mortem (War Room) -->
+<a class="group shrink-0 flex flex-col items-center gap-1.5 focus:outline-none text-center" href="#">
+<div class="relative p-[2.5px] rounded-full story-ring-hot transition-transform group-hover:scale-105 group-active:scale-95 shadow-md shadow-red-500/20">
+<div class="bg-white p-[2px] rounded-full">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-rose-900 to-slate-900 flex flex-col items-center justify-center text-white relative">
+<span class="text-xl">🛡️</span>
+<span class="text-[8px] font-mono-code font-bold tracking-tighter uppercase text-rose-300">Kernel Dump</span>
+</div>
+</div>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
+</div>
+<span class="w-20 truncate text-[11px] font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">CrowdStrike Breakdown</span>
+<span class="text-[10px] font-mono-code text-rose-600 font-bold -mt-1">310 live</span>
+</a>
+<!-- Story 6: Bun 1.2 Full-Stack -->
+<a class="group shrink-0 flex flex-col items-center gap-1.5 focus:outline-none text-center" href="#">
+<div class="relative p-[2.5px] rounded-full story-ring-audio transition-transform group-hover:scale-105 group-active:scale-95 shadow-md shadow-amber-500/20">
+<div class="bg-white p-[2px] rounded-full">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-600 to-yellow-500 flex flex-col items-center justify-center text-white relative">
+<span class="text-xl">🥟</span>
+<span class="text-[8px] font-mono-code font-bold tracking-tighter uppercase text-amber-100">Bun v1.2</span>
+</div>
+</div>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<span class="w-20 truncate text-[11px] font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">Bun 1.2 Drop</span>
+<span class="text-[10px] font-mono-code text-slate-500 -mt-1">51 replies</span>
+</a>
+<!-- Action Button: Host a Space -->
+<button class="group shrink-0 flex flex-col items-center gap-1.5 focus:outline-none text-center" type="button">
+<div class="w-15 h-15 rounded-full border-2 border-dashed border-indigo-300 hover:border-indigo-600 hover:bg-indigo-50/60 p-1 flex items-center justify-center transition-all cursor-pointer">
+<div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-2xl">add</span>
+</div>
+</div>
+<span class="text-[11px] font-semibold text-indigo-600">Start Room</span>
+<span class="text-[10px] font-mono-code text-slate-400 -mt-1">Host audio</span>
+</button>
+</div>
+</div>
+<!-- Header Banner & Advanced Multi-Tier Category / Velocity Filters -->
+<div class="flex flex-col gap-4 mb-6 pb-3 border-b border-slate-200/70">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div>
+<div class="flex items-center gap-2">
+<span class="text-2xl">⚡</span>
+<h1 class="font-display font-bold text-2xl text-slate-900 tracking-tight">The Social Engineering Feed</h1>
+<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-xs font-mono-code font-bold">Explore Bento v2.4</span>
+</div>
+<p class="font-body-md text-sm text-slate-500 mt-0.5">
+        Visual artifacts, audio debriefs, benchmark debates, and code drops from verified systems engineers.
+      </p>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-2">
+<button class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 font-label-md text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-all" type="button">
+<span class="material-symbols-outlined text-sm text-indigo-600">tune</span>
+<span>Filter Feed</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 font-label-md text-xs font-semibold flex items-center gap-1.5 transition-all" type="button">
+<span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+<span>Auto-Stream (Live)</span>
+</button>
+</div>
+</div>
+<!-- Multi-Tier Filter Controls: Live Channel Pills with Active Counts -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+<button class="px-3.5 py-1.5 rounded-full font-label-sm text-xs font-semibold bg-indigo-600 text-white shadow-sm shadow-indigo-600/25 transition-all shrink-0 flex items-center gap-1.5" type="button">
+<span>⚡ All Live</span>
+<span class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] font-mono-code font-bold">612</span>
+</button>
+<button class="px-3 py-1.5 rounded-full font-label-sm text-xs font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 transition-all shrink-0 flex items-center gap-1.5" type="button">
+<span>🧠 AI &amp; LLM Systems</span>
+<span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 text-[10px] font-mono-code font-semibold">184</span>
+</button>
+<button class="px-3 py-1.5 rounded-full font-label-sm text-xs font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 transition-all shrink-0 flex items-center gap-1.5" type="button">
+<span>🦀 Rust &amp; Systems</span>
+<span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 text-[10px] font-mono-code font-semibold">97</span>
+</button>
+<button class="px-3 py-1.5 rounded-full font-label-sm text-xs font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 transition-all shrink-0 flex items-center gap-1.5" type="button">
+<span>🌐 Distributed &amp; DB</span>
+<span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 text-[10px] font-mono-code font-semibold">142</span>
+</button>
+<button class="px-3 py-1.5 rounded-full font-label-sm text-xs font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 transition-all shrink-0 flex items-center gap-1.5" type="button">
+<span>⚡ Frontend &amp; RSC</span>
+<span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 text-[10px] font-mono-code font-semibold">120</span>
+</button>
+<button class="px-3 py-1.5 rounded-full font-label-sm text-xs font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 transition-all shrink-0 flex items-center gap-1.5" type="button">
+<span>🛡️ Kernel &amp; Security</span>
+<span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 text-[10px] font-mono-code font-semibold">69</span>
+</button>
+</div>
+<!-- Secondary Filter Bar: Sort Velocity & Media Type Segmented Controls -->
+<div class="flex flex-wrap items-center justify-between gap-3 text-xs bg-slate-100/70 p-2 rounded-xl border border-slate-200/70">
+<div class="flex items-center gap-1.5">
+<span class="text-slate-400 font-mono-code text-[11px] font-medium ml-1">Sort Velocity:</span>
+<button class="px-2.5 py-1 rounded-lg bg-white text-indigo-700 font-semibold shadow-2xs border border-indigo-100" type="button">🔥 Surging Now</button>
+<button class="px-2.5 py-1 rounded-lg hover:bg-white/80 text-slate-600 transition-colors" type="button">⚡ Highest OPS/sec</button>
+<button class="px-2.5 py-1 rounded-lg hover:bg-white/80 text-slate-600 transition-colors" type="button">🔬 Deepest RCA</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-slate-400 font-mono-code text-[11px] font-medium">Format:</span>
+<div class="inline-flex rounded-lg bg-white p-0.5 border border-slate-200/80">
+<button class="px-2.5 py-0.5 rounded-md bg-indigo-50 font-semibold text-indigo-700 text-[11px]">All</button>
+<button class="px-2.5 py-0.5 rounded-md text-slate-600 hover:text-slate-900 text-[11px]">Code Drops</button>
+<button class="px-2.5 py-0.5 rounded-md text-slate-600 hover:text-slate-900 text-[11px]">Benchmarks</button>
+<button class="px-2.5 py-0.5 rounded-md text-slate-600 hover:text-slate-900 text-[11px]">Debates</button>
+</div>
+</div>
+</div>
+</div>
+<!-- MAIN FEED CONTENT CONTAINER: Explore Bento Grid (Left) + Right Discussions Sidebar -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
+<!-- LEFT COLUMN / BENTO MASONRY FEED (Spans 8 or 9 cols on wide displays) -->
+<div class="xl:col-span-8 2xl:col-span-9 flex flex-col gap-6">
+<!-- ITEM 1: CRITICAL REQUIREMENT #1: STANDOUT MOST ENGAGING / TRENDING THREAD (DOUBLE SPAN BENTO HERO) -->
+<article class="relative rounded-3xl bg-gradient-to-br from-white via-[#faf9ff] to-indigo-50/50 standout-halo border border-indigo-300/80 overflow-hidden group transition-all duration-300 p-0.5">
+<!-- Gradient Glow Top Bar Accent -->
+<div class="h-2 w-full bg-gradient-to-r from-rose-500 via-violet-600 to-indigo-600"></div>
+<div class="p-6 md:p-7">
+<!-- Pulsing Standout Top Badge & Telemetry Bar -->
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+<div class="flex items-center gap-2.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-mono-code text-[11px] font-bold shadow-md shadow-indigo-600/30 tracking-tight">
+<span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+<span>🔥 #1 SURGING THREAD (480 devs active)</span>
+</span>
+<span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 font-mono-code text-[11px] font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-rose-500" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span>High Velocity</span>
+</span>
+</div>
+<div class="flex items-center gap-2 text-xs font-mono-code text-slate-500">
+<span class="inline-flex items-center gap-1 text-indigo-700 font-semibold bg-indigo-50 px-2 py-0.5 rounded-md">
+<span class="material-symbols-outlined text-xs">speed</span> 24 ops/min
+</span>
+<span class="text-slate-400">• Updated live</span>
+</div>
+</div>
+<!-- Thread Author Bar -->
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-700 via-purple-600 to-pink-500 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-indigo-500/25">
+          MD
+        </div>
+<span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-bold text-slate-900 text-sm hover:underline cursor-pointer">@marcus_dev</span>
+<span class="px-2 py-0.5 rounded-md bg-indigo-100/80 text-indigo-800 text-[10px] font-mono-code font-bold">Verified L6 Kernel Arch</span>
+<span class="text-slate-400 text-xs">• Meta Systems</span>
+</div>
+<p class="text-xs text-slate-500 font-mono-code mt-0.5">systems • Linux eBPF • Low Latency</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors" title="Bookmark Thread" type="button">
+<span class="material-symbols-outlined text-lg">bookmark</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors" type="button">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Standout Headline & High Context Abstract -->
+<div class="mb-5">
+<h2 class="font-display font-bold text-xl md:text-2xl text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug">
+      We traced a 60-second micro-freeze in high-throughput clusters to jemalloc dirty page purging.
+    </h2>
+<p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+      If you're running high-concurrency Go or Rust microservices with default memory allocator sweeps, dirty page sweeps can block async worker loops for up to 80ms under memory saturation. Here is our live kernel reproduction script, eBPF stacktrace, and kernel patch.
+    </p>
+</div>
+<!-- Standout Rich Embedded Artifact: Dual Column Code Trace & Telemetry Visual -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-5">
+<!-- Terminal Trace Block (Span 7) -->
+<div class="lg:col-span-7 rounded-2xl bg-[#0f172a] text-slate-200 p-4 font-mono-code text-[11.5px] leading-relaxed shadow-lg border border-slate-800 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-800/80 text-slate-400 text-[11px]">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+<span class="ml-2 font-medium text-slate-300">trace_sigsegv.d (eBPF Kprobe)</span>
+</div>
+<span class="text-rose-400 font-bold animate-pulse">● CRITICAL REPRO</span>
+</div>
+<div class="space-y-1.5 overflow-x-auto">
+<p class="text-slate-500">// 14M req/sec synthetic load reproduction</p>
+<p class="text-rose-400 font-semibold">[0.00412s] PANIC: alloc_pages failed! zone=DMA32</p>
+<p class="text-amber-300">kernel: slab_out_of_memory: order:3 flags:0x140dca</p>
+<div class="py-1 px-2.5 my-1.5 rounded-lg bg-rose-950/70 border border-rose-800/60 text-rose-200 font-medium">
+          &gt; free_pages() called with mismatched refcount: 0 != 1
+        </div>
+<p class="text-emerald-400 font-medium">+ Fix: swap atomic_dec_and_test() to seqlock barrier</p>
+</div>
+</div>
+<div class="pt-3 mt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+<span>Reproduced on Kernel 6.8.2</span>
+<span class="text-cyan-300 font-bold font-mono-code">Throughput: 18.4M IOPS (+31%)</span>
+</div>
+</div>
+<!-- Rich Live Poll / Take Widget Inside Standout Card (Span 5) -->
+<div class="lg:col-span-5 rounded-2xl bg-indigo-50/70 border border-indigo-100/90 p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="text-[11px] font-mono-code font-bold uppercase tracking-wider text-indigo-900 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-indigo-600">how_to_vote</span> Quick Architect Poll
+</span>
+<span class="text-[10px] font-mono-code text-indigo-600 font-bold">294 votes</span>
+</div>
+<p class="text-xs font-medium text-slate-800 mb-3">Which memory allocator do you ship in production microservices?</p>
+<div class="space-y-2 text-xs">
+<div class="relative overflow-hidden rounded-xl border border-indigo-200 bg-white p-2.5 cursor-pointer hover:border-indigo-400 transition-all">
+<div class="absolute inset-y-0 left-0 bg-indigo-100/70" style="width: 58%"></div>
+<div class="relative flex items-center justify-between font-mono-code text-[11.5px]">
+<span class="font-semibold text-slate-800">jemalloc (custom tuned)</span>
+<span class="font-bold text-indigo-700">58%</span>
+</div>
+</div>
+<div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-2.5 cursor-pointer hover:border-indigo-400 transition-all">
+<div class="absolute inset-y-0 left-0 bg-indigo-50/60" style="width: 27%"></div>
+<div class="relative flex items-center justify-between font-mono-code text-[11.5px]">
+<span class="font-semibold text-slate-800">mimalloc (Microsoft)</span>
+<span class="font-bold text-slate-600">27%</span>
+</div>
+</div>
+<div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-2.5 cursor-pointer hover:border-indigo-400 transition-all">
+<div class="absolute inset-y-0 left-0 bg-indigo-50/40" style="width: 15%"></div>
+<div class="relative flex items-center justify-between font-mono-code text-[11.5px]">
+<span class="font-semibold text-slate-800">glibc / standard libc</span>
+<span class="font-bold text-slate-600">15%</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-2 text-[10px] font-mono-code text-slate-500 flex items-center justify-between border-t border-indigo-100">
+<span>Poll closes in 4 hours</span>
+<span class="text-indigo-600 font-semibold cursor-pointer hover:underline">View Breakdown →</span>
+</div>
+</div>
+</div>
+<!-- Standout Card Bottom Action & Telemetry Deck -->
+<div class="pt-4 border-t border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<!-- Participant Stack & Count -->
+<div class="flex items-center gap-3">
+<div class="flex -space-x-2.5 overflow-hidden">
+<div class="relative inline-block w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white shadow-sm">
+        AR
+        <span class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-white"></span>
+</div>
+<div class="relative inline-block w-8 h-8 rounded-full bg-gradient-to-tr from-pink-500 to-amber-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white shadow-sm">
+        KL
+        <span class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-white"></span>
+</div>
+<div class="relative inline-block w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white shadow-sm">
+        DV
+</div>
+<div class="inline-block w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold flex items-center justify-center ring-2 ring-white font-mono-code shadow-sm">
+        +62
+      </div>
+</div>
+<div class="flex flex-col">
+<span class="font-bold text-slate-800 font-mono-code text-xs">👥 64 engineers in discussion</span>
+<span class="text-[11px] text-emerald-600 font-medium font-mono-code">● 14 live commenting right now</span>
+</div>
+</div>
+<!-- Center & Right Metrics & Jump Button -->
+<div class="flex items-center gap-3 ml-auto">
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs font-mono-code text-xs text-indigo-700 font-bold">
+<span class="material-symbols-outlined text-base text-indigo-600">forum</span>
+<span>52 replies</span>
+</div>
+<div class="text-right hidden sm:block">
+<div class="font-mono-code text-[11px] text-slate-400">Streaming 14m</div>
+<div class="font-mono-code text-[10px] text-emerald-600 font-bold">Active 2m ago</div>
+</div>
+<a class="glow-primary-btn px-5 py-2.5 rounded-xl text-white font-label-md text-xs font-bold flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 shadow-md shadow-indigo-600/30" href="#">
+<span>Enter War Room</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</article>
+<!-- EXPLORE BENTO MASONRY: Natural Dynamic Heights and Widths (2-Col Responsive Grid) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+<!-- BENTO COLUMN 1 -->
+<div class="flex flex-col gap-6">
+<!-- CARD: TALL CARD - BENCHMARK CURVE & SIDE-BY-SIDE METRICS -->
+<article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group flex flex-col">
+<div class="p-4 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center font-bold text-xs">
+          EG
+        </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-semibold text-slate-900 text-xs">@elena_g</span>
+<span class="px-1.5 py-0.2 rounded bg-purple-50 text-purple-700 text-[10px] font-mono-code font-bold">DB Benchmarks</span>
+</div>
+<p class="text-[11px] text-slate-400 font-mono-code">vector-search • HNSW</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-mono-code font-bold">Benchmark Curve</span>
+</div>
+<!-- Embedded Benchmark Card Media -->
+<div class="px-4 pb-2">
+<div class="rounded-xl bg-[#0b0f19] p-3.5 border border-slate-800 text-white font-mono-code text-[11px]">
+<div class="flex items-center justify-between text-[10px] text-slate-400 border-b border-slate-800 pb-2 mb-2.5">
+<span>10M Vectors (1536-dim OpenAI)</span>
+<span class="text-emerald-400 font-semibold">Recall @ 10: 98.4%</span>
+</div>
+<div class="space-y-2">
+<div>
+<div class="flex justify-between text-[11px] mb-1">
+<span class="text-cyan-400 font-bold">pgvector 0.7 (HNSW)</span>
+<span class="text-slate-300">4.2ms p99</span>
+</div>
+<div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+<div class="bg-cyan-400 h-2 rounded-full" style="width: 88%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-[11px] mb-1">
+<span class="text-indigo-400 font-bold">Pinecone Serverless</span>
+<span class="text-slate-300">11.8ms p99</span>
+</div>
+<div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+<div class="bg-indigo-500 h-2 rounded-full" style="width: 52%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-[11px] mb-1">
+<span class="text-purple-400 font-bold">Qdrant In-Memory</span>
+<span class="text-slate-300">3.8ms p99</span>
+</div>
+<div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+<div class="bg-purple-400 h-2 rounded-full" style="width: 93%"></div>
+</div>
+</div>
+</div>
+<div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400">
+<span>Cost/month: $48 vs $310</span>
+<span class="text-amber-400 font-bold">6.4x Savings</span>
+</div>
+</div>
+</div>
+<div class="p-4 pt-2">
+<h3 class="font-display font-bold text-base text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug">
+      pgvector vs dedicated vector databases: we ran 10M vector load tests on a $40 Hetzner box.
+    </h3>
+<p class="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">
+      Unless you cross 50M embeddings with dynamic metadata filter graphs, vanilla Postgres with pgvector 0.7 handles production traffic with faster p99s and zero data sync latency.
+    </p>
+</div>
+<!-- Inline Reactions -->
+<div class="px-4 py-2 border-t border-slate-100 flex items-center justify-between gap-1 text-xs bg-slate-50/50">
+<div class="flex items-center gap-1.5">
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>💡</span> <span>188</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>🔥</span> <span>104</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>🤔</span> <span>19</span>
+</button>
+</div>
+<button class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Bookmark Thread" type="button">
+<span class="material-symbols-outlined text-base">bookmark</span>
+</button>
+</div>
+<!-- Card Bottom Telemetry Deck -->
+<div class="mt-auto p-3.5 bg-slate-50 border-t border-slate-200/70 flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="relative inline-block w-6 h-6 rounded-full bg-purple-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">EG</div>
+<div class="relative inline-block w-6 h-6 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">MC</div>
+<div class="inline-block w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-[9px] font-bold flex items-center justify-center ring-2 ring-white">+142</div>
+</div>
+<span class="font-semibold text-slate-700 font-mono-code text-[11px]">👥 144 engaging</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-semibold text-indigo-700 font-mono-code text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">chat_bubble</span> 87 replies
+      </span>
+<span class="text-[10px] text-slate-400 font-mono-code">Active 4m ago</span>
+</div>
+</div>
+<a class="py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-center font-label-md text-xs font-semibold flex items-center justify-center gap-1 transition-colors" href="#">
+<span>Jump into Thread</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</article>
+<!-- CARD: COMPACT PUNCHY SQUARE CARD - Micro-Roast / Hot Take -->
+<article class="bg-gradient-to-br from-amber-50/60 via-white to-orange-50/40 rounded-2xl border border-amber-200/80 shadow-sm hover:shadow-lg transition-all duration-300 p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-[10px]">
+          TH
+        </div>
+<div>
+<span class="font-bold text-slate-900 text-xs">@troy_hunt_dev</span>
+<span class="text-[10px] font-mono-code text-slate-400 block -mt-0.5">Infra Lead</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-mono-code font-bold flex items-center gap-1">
+<span class="text-xs">🌶️</span> Micro Hot Take
+      </span>
+</div>
+<p class="font-display font-bold text-sm text-slate-900 leading-snug">
+      "Stop putting Kubernetes inside Kubernetes to simulate multi-tenancy. You don't need a service mesh, you need three SQLite files and a read replica."
+    </p>
+<div class="mt-3 flex items-center gap-2 text-xs">
+<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 font-mono-code text-[10px]">#Architecture</span>
+<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 font-mono-code text-[10px]">#Overengineering</span>
+</div>
+</div>
+<!-- Compact Bottom Telemetry -->
+<div class="mt-4 pt-3 border-t border-amber-200/60 flex items-center justify-between text-xs font-mono-code">
+<div class="flex items-center gap-1.5">
+<div class="flex -space-x-1.5">
+<div class="w-5 h-5 rounded-full bg-amber-600 text-white text-[8px] flex items-center justify-center font-bold ring-1 ring-white">TH</div>
+<div class="w-5 h-5 rounded-full bg-rose-500 text-white text-[8px] flex items-center justify-center font-bold ring-1 ring-white">JL</div>
+</div>
+<span class="text-[11px] font-bold text-slate-700">👥 48 engaging</span>
+</div>
+<span class="text-indigo-700 font-bold text-[11px]">💬 41 replies</span>
+<span class="text-[10px] text-slate-400">Active 12m ago</span>
+</div>
+</article>
+<!-- CARD: SHOW & TELL INTERACTIVE WASM PLAYGROUND -->
+<article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group flex flex-col">
+<div class="p-4 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center font-bold text-xs">
+          OA
+        </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-semibold text-slate-900 text-xs">@omar_av</span>
+<span class="px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 text-[10px] font-mono-code font-bold">Graphics</span>
+</div>
+<p class="text-[11px] text-slate-400 font-mono-code">zig • canvas renderers</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 text-[11px] font-mono-code font-bold">✨ Show &amp; Tell</span>
+</div>
+<div class="px-4 pb-2">
+<div class="rounded-xl bg-slate-900 p-4 border border-slate-800 text-slate-200">
+<div class="flex items-center justify-between text-[11px] font-mono-code text-slate-400 mb-2">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-pink-500"></span>wasm-recorder.zig</span>
+<span class="text-emerald-400">14.2 KB gzipped</span>
+</div>
+<div class="bg-black/60 rounded-lg p-3 font-mono-code text-xs text-emerald-400 space-y-1">
+<p><span class="text-slate-500">$</span> rec --target=svg --fps=60</p>
+<p class="text-slate-300">Recording pty: 80x24 ANSI sequence...</p>
+<p class="text-cyan-400">✓ Exported 3,420 frames to standalone interactive SVG</p>
+</div>
+</div>
+</div>
+<div class="p-4 pt-2">
+<h3 class="font-display font-bold text-base text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug">
+      I built a zero-dependency terminal recorder in WebAssembly that emits raw animated SVGs.
+    </h3>
+<p class="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">
+      No GIF compression artifacts, completely selectable text in the SVG, and renders at 60 FPS directly in browser memory without sending keystrokes to an external API.
+    </p>
+</div>
+<!-- Inline Quick Reactions -->
+<div class="px-4 py-2 border-t border-slate-100 flex items-center justify-between gap-1 text-xs bg-slate-50/50">
+<div class="flex items-center gap-1.5">
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>💡</span> <span>95</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>🔥</span> <span>61</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>🤔</span> <span>2</span>
+</button>
+</div>
+<button class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Bookmark Thread" type="button">
+<span class="material-symbols-outlined text-base">bookmark</span>
+</button>
+</div>
+<!-- Bottom Telemetry -->
+<div class="mt-auto p-3.5 bg-slate-50 border-t border-slate-200/70 flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="relative inline-block w-6 h-6 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">OA</div>
+<div class="relative inline-block w-6 h-6 rounded-full bg-blue-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">TH</div>
+<div class="inline-block w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-[9px] font-bold flex items-center justify-center ring-2 ring-white">+48</div>
+</div>
+<span class="font-semibold text-slate-700 font-mono-code text-[11px]">👥 51 engaging</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-semibold text-indigo-700 font-mono-code text-[11px]">💬 32 replies</span>
+<span class="text-[10px] text-slate-400 font-mono-code">Active 24m ago</span>
+</div>
+</div>
+<a class="py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-center font-label-md text-xs font-semibold flex items-center justify-center gap-1 transition-colors" href="#">
+<span>Jump into Thread</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</article>
+</div>
+<!-- BENTO COLUMN 2 -->
+<div class="flex flex-col gap-6">
+<!-- CARD: HEATED DUAL PERSPECTIVE DEBATE CARD -->
+<article class="bg-white rounded-2xl border-2 border-indigo-200/90 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group flex flex-col relative">
+<div class="absolute top-0 right-0 bg-gradient-to-l from-indigo-600 to-violet-600 text-white px-3 py-1 text-[10px] font-mono-code font-bold uppercase rounded-bl-xl tracking-wider">
+      🔥 Heated Stance
+    </div>
+<div class="p-4 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-9 h-9 rounded-full bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center font-bold text-xs">
+          CL
+        </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-semibold text-slate-900 text-xs">@claire_wasm</span>
+<span class="px-1.5 py-0.2 rounded bg-pink-50 text-pink-700 text-[10px] font-mono-code font-bold">WASM Core</span>
+</div>
+<p class="text-[11px] text-slate-400 font-mono-code">browser • compilers</p>
+</div>
+</div>
+</div>
+<div class="px-4">
+<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-bold font-mono-code">⚡ Tech Debate</span>
+<h3 class="font-display font-bold text-lg text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug mt-1.5">
+      Are Server Actions making standard REST endpoints obsolete for modern fullstack devs?
+    </h3>
+</div>
+<div class="p-4 space-y-3">
+<div class="p-3.5 rounded-xl bg-slate-50 border-l-4 border-emerald-500 text-xs text-slate-700 space-y-1">
+<div class="flex items-center justify-between text-[11px] font-bold text-emerald-800">
+<span class="flex items-center gap-1"><span>✅</span> Pro Server Actions:</span>
+<span class="font-mono-code text-[10px] text-slate-400">@claire_wasm</span>
+</div>
+<p class="italic text-slate-600">
+        "We deleted 4,200 lines of Zod fetch wrappers and hydration glue. End-to-end TypeScript typesafety without tRPC overhead is an unmatched DX upgrade."
+      </p>
+</div>
+<div class="p-3.5 rounded-xl bg-slate-50 border-l-4 border-amber-500 text-xs text-slate-700 space-y-1">
+<div class="flex items-center justify-between text-[11px] font-bold text-amber-800">
+<span class="flex items-center gap-1"><span>⚠️</span> Counterpoint Critique:</span>
+<span class="font-mono-code text-[10px] text-slate-400">@elena_g</span>
+</div>
+<p class="italic text-slate-600">
+        "Until mobile apps and 3rd party webhooks can execute your Server Actions directly, you end up maintaining two parallel backends anyway."
+      </p>
+</div>
+</div>
+<!-- Inline Reactions -->
+<div class="px-4 py-2 border-t border-slate-100 flex items-center justify-between gap-1 text-xs bg-slate-50/50">
+<div class="flex items-center gap-1.5">
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>💡</span> <span>114</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>🔥</span> <span>96</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>🤔</span> <span>41</span>
+</button>
+</div>
+<button class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Bookmark Thread" type="button">
+<span class="material-symbols-outlined text-base">bookmark</span>
+</button>
+</div>
+<!-- Card Bottom Telemetry -->
+<div class="mt-auto p-3.5 bg-slate-50 border-t border-slate-200/70 flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="relative inline-block w-6 h-6 rounded-full bg-pink-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">CL</div>
+<div class="relative inline-block w-6 h-6 rounded-full bg-indigo-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">EG</div>
+<div class="inline-block w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-[9px] font-bold flex items-center justify-center ring-2 ring-white">+118</div>
+</div>
+<span class="font-semibold text-slate-700 font-mono-code text-[11px]">👥 121 engaging</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-semibold text-indigo-700 font-mono-code text-[11px]">💬 88 replies</span>
+<span class="text-[10px] text-slate-400 font-mono-code">Active 4m ago</span>
+</div>
+</div>
+<a class="py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-center font-label-md text-xs font-semibold flex items-center justify-center gap-1 transition-colors" href="#">
+<span>Jump into Thread</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</article>
+<!-- CARD: TECH DIAGRAM SNAPSHOT CARD -->
+<article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group flex flex-col">
+<div class="p-4 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center font-bold text-xs">
+          DK
+        </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-semibold text-slate-900 text-xs">@david_k</span>
+<span class="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 text-[10px] font-mono-code font-bold">Staff Infra</span>
+</div>
+<p class="text-[11px] text-slate-400 font-mono-code">distributed • Raft consensus</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-mono-code font-bold">Tech Diagram</span>
+</div>
+<div class="px-4 pb-2">
+<div class="h-44 w-full rounded-xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4 relative overflow-hidden flex flex-col justify-between border border-slate-800">
+<div class="flex items-center justify-between text-[11px] font-mono-code text-indigo-200">
+<span class="px-2 py-1 rounded bg-indigo-900/80 border border-indigo-700 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Client Ingest
+        </span>
+<span class="text-slate-400">── gRPC Stream ──&gt;</span>
+<span class="px-2 py-1 rounded bg-indigo-900/80 border border-indigo-700 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-cyan-400"></span> Envoy Gateway
+        </span>
+</div>
+<div class="my-auto py-2 flex items-center justify-around font-mono-code text-[10px]">
+<div class="p-2 rounded-lg bg-slate-800/90 border border-indigo-500/40 text-center w-28 shadow-lg">
+<div class="text-rose-400 font-bold">Node A (Leader)</div>
+<div class="text-slate-400 text-[9px]">Term 14 • 120k QPS</div>
+</div>
+<div class="text-indigo-400 font-bold text-base animate-pulse">⇌ Heartbeat</div>
+<div class="p-2 rounded-lg bg-slate-800/90 border border-slate-700 text-center w-28">
+<div class="text-emerald-400 font-bold">Node B (Follower)</div>
+<div class="text-slate-400 text-[9px]">Replication Lag: 1ms</div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px] font-mono-code text-slate-400 border-t border-slate-800/70 pt-2">
+<span>Architecture Draft v3.4</span>
+<span class="text-emerald-400 font-semibold">Zero-downtime Partition Proof</span>
+</div>
+</div>
+</div>
+<div class="p-4 pt-2">
+<h3 class="font-display font-bold text-base text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug">
+      Why we dropped ZooKeeper and moved our 80-broker Kafka cluster to KRaft metadata mode.
+    </h3>
+<p class="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">
+      Controller failover dropped from 42 seconds to 450 milliseconds under network partitions. Full diagram and rollout plan inside.
+    </p>
+</div>
+<!-- Inline Quick Reactions -->
+<div class="px-4 py-2 border-t border-slate-100 flex items-center justify-between gap-1 text-xs bg-slate-50/50">
+<div class="flex items-center gap-1.5">
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>💡</span> <span>79</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>🔥</span> <span>33</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200/80 text-slate-700 text-[11px] font-medium" type="button">
+<span>🤔</span> <span>8</span>
+</button>
+</div>
+<button class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Bookmark Thread" type="button">
+<span class="material-symbols-outlined text-base">bookmark</span>
+</button>
+</div>
+<!-- Card Bottom Meta -->
+<div class="mt-auto p-3.5 bg-slate-50 border-t border-slate-200/70 flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="relative inline-block w-6 h-6 rounded-full bg-teal-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">DK</div>
+<div class="relative inline-block w-6 h-6 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">SL</div>
+<div class="inline-block w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-[9px] font-bold flex items-center justify-center ring-2 ring-white">+91</div>
+</div>
+<span class="font-semibold text-slate-700 font-mono-code text-[11px]">👥 94 engaging</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-semibold text-indigo-700 font-mono-code text-[11px]">💬 84 replies</span>
+<span class="text-[10px] text-slate-400 font-mono-code">Started 2h ago • Active now</span>
+</div>
+</div>
+<a class="py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-center font-label-md text-xs font-semibold flex items-center justify-center gap-1 transition-colors" href="#">
+<span>Jump into Thread</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</article>
+<!-- CARD: COMPACT QUICK COMMUNITY QUERY / ASK -->
+<article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg transition-all duration-300 p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-sky-500 text-white flex items-center justify-center font-bold text-[10px]">
+          SK
+        </div>
+<div>
+<span class="font-bold text-slate-900 text-xs">@sam_keebs</span>
+<span class="text-[10px] font-mono-code text-slate-400 block -mt-0.5">Solo Founder</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-mono-code font-bold">
+        🌱 Career &amp; Health
+      </span>
+</div>
+<h4 class="font-display font-bold text-sm text-slate-900 leading-snug">
+      How do you gracefully handle being the sole engineer on an undocumented 8-year monolith?
+    </h4>
+<p class="text-xs text-slate-600 mt-1.5 line-clamp-2">
+      Zero integration tests, zero runbooks, customer cron jobs failing silently. 4 defensive survival rules preventing burnout.
+    </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-mono-code">
+<div class="flex items-center gap-1.5">
+<div class="flex -space-x-1.5">
+<div class="w-5 h-5 rounded-full bg-sky-500 text-white text-[8px] flex items-center justify-center font-bold ring-1 ring-white">SK</div>
+<div class="w-5 h-5 rounded-full bg-purple-500 text-white text-[8px] flex items-center justify-center font-bold ring-1 ring-white">NR</div>
+</div>
+<span class="text-[11px] font-bold text-slate-700">👥 59 engaging</span>
+</div>
+<span class="text-indigo-700 font-bold text-[11px]">💬 59 replies</span>
+<span class="text-[10px] text-slate-400">Active 1h ago</span>
+</div>
+</article>
+</div>
+</div>
+<!-- End of Social Stream Indicator -->
+<div class="text-center py-10 flex flex-col items-center justify-center gap-2 text-slate-500">
+<div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 border border-indigo-100 shadow-sm">
+<span class="material-symbols-outlined text-xl">stream</span>
+</div>
+<p class="font-label-md text-sm font-semibold text-slate-700">You're caught up with today's engineering drops.</p>
+<p class="text-xs text-slate-400 font-mono-code">Check back in 15 minutes for fresh broadcast takes and benchmark replays.</p>
+</div>
+</div>
+<!-- RIGHT COLUMN: DEDICATED DISCUSSIONS SIDEBAR (Spans 4 or 3 cols) -->
+<aside class="xl:col-span-4 2xl:col-span-3 flex flex-col gap-5 sticky top-24">
+<!-- 1. LIVE AUDIO STAGES / SPACES HAPPENING NOW -->
+<div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs">
+<div class="flex items-center justify-between pb-3 border-b border-slate-100">
+<div class="flex items-center gap-2">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+</span>
+<h3 class="font-display font-bold text-sm text-slate-900 tracking-tight">Live Audio Stages</h3>
+</div>
+<span class="text-[10px] font-mono-code font-bold uppercase px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200/70">
+      3 Spaces
+    </span>
+</div>
+<!-- Active Stages List -->
+<div class="space-y-3 pt-3">
+<!-- Audio Room 1 -->
+<div class="p-3 rounded-xl bg-gradient-to-br from-indigo-50/50 to-slate-50 border border-indigo-100/80 hover:border-indigo-300 transition-all">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-mono-code font-bold">🦀 Systems</span>
+<span class="text-[10px] font-mono-code text-rose-600 font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> 142 tuning in
+      </span>
+</div>
+<h4 class="font-semibold text-xs text-slate-900 leading-snug">DeepSeek v3 Architecture: MoE Routing Debrief</h4>
+<div class="flex items-center justify-between mt-3 pt-2 border-t border-indigo-100/60">
+<div class="flex items-center gap-1.5">
+<div class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[8px] flex items-center justify-center font-bold">AP</div>
+<span class="text-[11px] text-slate-600 font-medium">Host: @alex_p</span>
+</div>
+<button class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold font-mono-code flex items-center gap-1 shadow-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[13px]">headphones</span>
+<span>Tune In</span>
+</button>
+</div>
+</div>
+<!-- Audio Room 2 -->
+<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-indigo-300 transition-all">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-[10px] font-mono-code font-bold">⚡ Kernel</span>
+<span class="text-[10px] font-mono-code text-slate-500 font-medium">88 listening</span>
+</div>
+<h4 class="font-semibold text-xs text-slate-900 leading-snug">Rust Async Runtimes vs Go Channels in High IOPS</h4>
+<div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-200/60">
+<div class="flex items-center gap-1.5">
+<div class="w-5 h-5 rounded-full bg-teal-600 text-white text-[8px] flex items-center justify-center font-bold">MK</div>
+<span class="text-[11px] text-slate-600 font-medium">Host: @m_kline</span>
+</div>
+<button class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 text-[11px] font-semibold font-mono-code flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[13px]">mic</span>
+<span>Join Mic</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quick Start Huddle Button -->
+<div class="mt-3.5 pt-2 border-t border-slate-100">
+<button class="w-full py-2 px-3 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/50 hover:bg-indigo-100/60 text-indigo-700 font-label-md text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-base">podcasts</span>
+<span>Host Live Engineering Huddle</span>
+</button>
+</div>
+</div>
+<!-- 2. SURGING DEBATE OF THE HOUR -->
+<div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-[#18113c] text-white rounded-2xl p-4.5 shadow-md relative overflow-hidden">
+<div class="absolute -right-6 -bottom-6 w-28 h-28 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center justify-between mb-2.5">
+<span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-mono-code font-bold uppercase tracking-wider flex items-center gap-1">
+<span>🔥 Debate of the Hour</span>
+</span>
+<span class="text-[10px] font-mono-code text-slate-400">Ends in 28m</span>
+</div>
+<h3 class="font-display font-bold text-sm text-white leading-snug">
+      "Should all new cloud services ban ORMs in favor of typed raw SQL builders?"
+    </h3>
+<!-- Interactive Mini Take Voting -->
+<div class="mt-3.5 space-y-2">
+<button class="w-full p-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-left flex items-center justify-between transition-colors group" type="button">
+<div class="flex items-center gap-2">
+<span class="w-4 h-4 rounded-full border border-indigo-400 flex items-center justify-center text-[10px] text-indigo-300">A</span>
+<span class="text-xs text-slate-200">Yes, ORMs conceal slow queries</span>
+</div>
+<span class="font-mono-code text-[11px] text-emerald-400 font-bold">64%</span>
+</button>
+<button class="w-full p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left flex items-center justify-between transition-colors group" type="button">
+<div class="flex items-center gap-2">
+<span class="w-4 h-4 rounded-full border border-slate-500 flex items-center justify-center text-[10px] text-slate-400">B</span>
+<span class="text-xs text-slate-300">No, Prisma/Drizzle DX saves time</span>
+</div>
+<span class="font-mono-code text-[11px] text-slate-400 font-bold">36%</span>
+</button>
+</div>
+<div class="mt-3 flex items-center justify-between text-[11px] font-mono-code text-slate-400 pt-2 border-t border-white/10">
+<span>340 votes tallied</span>
+<a class="text-indigo-300 hover:text-white font-semibold underline underline-offset-2" href="#">Drop Take →</a>
+</div>
+</div>
+<!-- 3. LIVE ACTIVE ARCHITECTS ONLINE NOW -->
+<div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs">
+<div class="flex items-center justify-between pb-3 border-b border-slate-100">
+<h3 class="font-display font-bold text-sm text-slate-900 tracking-tight flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Verified Architects Online
+    </h3>
+<span class="text-[11px] font-mono-code text-slate-400 font-semibold">18 active</span>
+</div>
+<div class="space-y-3 pt-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-600 text-white text-[10px] font-bold flex items-center justify-center">
+            JL
+          </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-1 ring-white"></span>
+</div>
+<div>
+<div class="flex items-center gap-1">
+<span class="font-semibold text-xs text-slate-900">@jon_latency</span>
+<span class="text-[9px] font-mono-code text-indigo-700 bg-indigo-50 px-1 rounded">L7</span>
+</div>
+<span class="text-[10px] text-slate-400 font-mono-code block">Reviewing eBPF threads</span>
+</div>
+</div>
+<button class="px-2 py-1 rounded-md text-[11px] text-indigo-600 hover:bg-indigo-50 font-semibold font-mono-code" type="button">Ping</button>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-gradient-to-tr from-pink-500 to-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+            MR
+          </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-1 ring-white"></span>
+</div>
+<div>
+<div class="flex items-center gap-1">
+<span class="font-semibold text-xs text-slate-900">@maria_rust</span>
+<span class="text-[9px] font-mono-code text-emerald-700 bg-emerald-50 px-1 rounded">Compiler</span>
+</div>
+<span class="text-[10px] text-slate-400 font-mono-code block">Stage Speaker #2</span>
+</div>
+</div>
+<button class="px-2 py-1 rounded-md text-[11px] text-indigo-600 hover:bg-indigo-50 font-semibold font-mono-code" type="button">Ping</button>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 text-white text-[10px] font-bold flex items-center justify-center">
+            KL
+          </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-1 ring-white"></span>
+</div>
+<div>
+<div class="flex items-center gap-1">
+<span class="font-semibold text-xs text-slate-900">@kevin_k8s</span>
+<span class="text-[9px] font-mono-code text-cyan-700 bg-cyan-50 px-1 rounded">SRE</span>
+</div>
+<span class="text-[10px] text-slate-400 font-mono-code block">Author of 12 RCAs</span>
+</div>
+</div>
+<button class="px-2 py-1 rounded-md text-[11px] text-indigo-600 hover:bg-indigo-50 font-semibold font-mono-code" type="button">Ping</button>
+</div>
+</div>
+</div>
+<!-- 4. QUICK COMMUNITY GUIDELINES & RSS EXPORT -->
+<div class="p-3.5 rounded-2xl bg-slate-100/80 border border-slate-200/70 text-slate-500 text-[11px] space-y-1.5">
+<div class="flex items-center justify-between text-slate-700 font-semibold font-mono-code">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm text-indigo-600">verified</span> Verified Engineering Rules</span>
+<span class="text-indigo-600 text-[10px] hover:underline cursor-pointer">Protocol</span>
+</div>
+<p class="leading-relaxed">All claims require reproducible flamegraphs, compiler benchmarks, or repository links. High signal only.</p>
+</div>
+</aside>
+</div>
+</div>
+<!-- Floating Action Button (New Discussion / Broadcast Take) -->
+<aside class="fixed bottom-8 right-8 z-40">
+<button class="glow-primary-btn group flex items-center gap-2.5 px-5 py-3.5 rounded-full text-white font-label-lg text-sm font-semibold shadow-2xl transition-all hover:scale-105 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl transition-transform group-hover:rotate-90">add</span>
+<span class="tracking-tight">New Discussion</span>
+</button>
+</aside>
+</div></main></div></body></html>
