@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import api from '@/api/axios';
 import {
   Sparkles,
   Flame,
@@ -233,6 +234,51 @@ export function CommunitiesHub() {
 
   // Dynamic Guild State (Join/Leave tracking)
   const [guilds, setGuilds] = useState(INITIAL_GUILDS);
+
+  // Fetch live communities stored in MongoDB database
+  useEffect(() => {
+    async function loadDbCommunities() {
+      try {
+        const res = await api.get('/communities');
+        if (res.data?.communities && res.data.communities.length > 0) {
+          const dbGuilds = res.data.communities.map((comm) => ({
+            id: comm.slug,
+            tier: 2,
+            name: comm.name.startsWith('r/') ? comm.name : `r/${comm.name}`,
+            statusBadge: comm.isAdmin ? 'You Are Admin 👑' : 'Community',
+            domain: (comm.topics?.[0] || 'general').toLowerCase(),
+            domainLabel: comm.topics?.[0] || 'General',
+            urlSlug: `devask.io/c/${comm.slug}`,
+            logoText: 'r/',
+            logoBg: 'bg-amber-600 text-white shadow-xs',
+            bannerGradient: 'bg-slate-900',
+            accentColor: 'amber',
+            subtitle: comm.topics?.join(' • ') || 'Community Hub',
+            description: comm.description,
+            stats: {
+              questions: '1',
+              activeToday: 'Active',
+              sla: '100% SLA',
+            },
+            membersCount: comm.membersCount || 1,
+            onlineCount: comm.onlineCount || 1,
+            tags: comm.topics?.length ? comm.topics : ['Community'],
+            joined: true,
+            colSpan: 'md:col-span-6',
+            isDbCommunity: true,
+          }));
+
+          // Avoid duplicates with INITIAL_GUILDS
+          const existingSlugs = new Set(INITIAL_GUILDS.map((g) => g.id.toLowerCase()));
+          const newOnly = dbGuilds.filter((g) => !existingSlugs.has(g.id.toLowerCase()));
+          setGuilds([...newOnly, ...INITIAL_GUILDS]);
+        }
+      } catch (err) {
+        console.error('Failed to load DB communities on Explore page:', err);
+      }
+    }
+    loadDbCommunities();
+  }, []);
 
   // Modals & Drawers
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
