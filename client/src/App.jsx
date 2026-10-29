@@ -13,6 +13,7 @@ import { DiscussionsFeed } from '@/pages/DiscussionsFeed';
 import { QuestionDetail } from '@/pages/QuestionDetail';
 import { AskQuestion } from '@/pages/AskQuestion';
 import { TagsDirectory } from '@/pages/TagsDirectory';
+import { CommunitiesHub } from '@/pages/CommunitiesHub';
 import { UserProfile } from '@/pages/UserProfile';
 import { NotificationsCenter } from '@/pages/NotificationsCenter';
 import { NotFound } from '@/pages/NotFound';
@@ -64,7 +65,11 @@ export default function App() {
                 <Route path="/questions/:slug" element={<QuestionDetail />} />
                 <Route path="/discussions/:slug" element={<QuestionDetail />} />
                 <Route path="/ask" element={<AskQuestion />} />
-                <Route path="/tags" element={<TagsDirectory />} />
+                <Route path="/explore" element={<CommunitiesHub />} />
+                <Route path="/tags" element={<CommunitiesHub />} />
+                <Route path="/communities" element={<CommunitiesHub />} />
+                <Route path="/community" element={<CommunitiesHub />} />
+                <Route path="/tags-directory" element={<TagsDirectory />} />
                 <Route path="/profile" element={<UserProfile />} />
                 <Route path="/profile/:id" element={<UserProfile />} />
                 <Route path="/users/:id" element={<UserProfile />} />
