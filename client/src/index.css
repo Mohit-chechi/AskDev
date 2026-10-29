@@ -50,6 +50,15 @@
   }
 }
 
+/* Hide scrollbars for clean desktop app layout */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Custom Stitch Utility Classes */
 .font-display {
   font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;

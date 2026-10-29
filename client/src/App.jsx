@@ -48,10 +48,10 @@ export default function App() {
         {/* Main Workspace Layout (Edge-to-Edge Linear/Vercel standard) */}
         <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 sm:py-8">
           <div className="flex gap-6 xl:gap-8 items-start w-full">
-            {/* Left Authoritative Sidebar (Collapsible) */}
+            {/* Left Authoritative Sidebar (Collapsible, Viewport-Fixed) */}
             {leftSidebarOpen && (
-              <div className="hidden lg:block shrink-0 transition-all duration-300 animate-in fade-in-50">
-                <Sidebar className="sticky top-24 w-60 xl:w-64" />
+              <div className="hidden lg:block shrink-0 sticky top-[68px] max-h-[calc(100vh-5rem)] overflow-y-auto no-scrollbar transition-all duration-300 animate-in fade-in-50">
+                <Sidebar className="w-60 xl:w-64" />
               </div>
             )}
 

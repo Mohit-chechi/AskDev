@@ -17,7 +17,7 @@ import { SortTabs } from '@/components/ui/SortTabs';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { RightSidebar } from '@/components/layout/RightSidebar';
-import { formatMetric } from '@/lib/utils';
+import { formatMetric, cn } from '@/lib/utils';
 import { toast } from '@/components/ui/Toaster';
 import { useLayoutStore } from '@/store/useLayoutStore';
 
@@ -25,6 +25,28 @@ export function QuestionsFeed() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { rightSidebarOpen, toggleRightSidebar } = useLayoutStore();
+
+  const [isScrolledHeader, setIsScrolledHeader] = useState(false);
+
+  // Dynamic scroll listener for sticky contracting discussion header
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolledHeader(window.scrollY > 40);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Helper for sticky scroll state preview
+  useEffect(() => {
+    if (searchParams.get('previewSticky') === '1') {
+      const timer = setTimeout(() => {
+        window.scrollTo({ top: 380, behavior: 'instant' });
+      }, 400);
+      return () => clearTimeout(timer);
+    }
+  }, [searchParams]);
 
   // URL state
   const searchQuery = searchParams.get('search') || '';
@@ -115,61 +137,103 @@ export function QuestionsFeed() {
       <div className="flex flex-col lg:flex-row gap-6 xl:gap-8 items-start justify-between w-full">
         {/* Main Feed Column */}
         <section className="flex-1 min-w-0 flex flex-col space-y-6">
-          {/* Feed Header Card matching Stitch 099dec9088c44a84883cb62cc0e7f4bf */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm relative overflow-hidden">
+          {/* Feed Header Card with Sticky Contracting Motion */}
+          <div
+            className={cn(
+              'sticky top-[56px] z-20 rounded-2xl border transition-all duration-300 ease-out overflow-hidden',
+              isScrolledHeader
+                ? 'bg-white/85 backdrop-blur-xl border-slate-200/90 shadow-[0_6px_24px_-4px_rgba(0,0,0,0.08)] py-2.5 px-4 sm:px-5'
+                : 'bg-white border-slate-200/80 p-5 sm:p-6 shadow-sm'
+            )}
+          >
             {/* Decorative soft gradient blob */}
-            <div className="absolute top-0 right-0 w-64 h-32 bg-gradient-to-bl from-indigo-100/40 via-violet-100/20 to-transparent pointer-events-none rounded-tr-xl" />
+            <div
+              className={cn(
+                'absolute top-0 right-0 w-64 h-32 bg-gradient-to-bl from-indigo-100/40 via-violet-100/20 to-transparent pointer-events-none rounded-tr-xl transition-opacity duration-300',
+                isScrolledHeader ? 'opacity-0' : 'opacity-100'
+              )}
+            />
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 relative z-10">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            <div
+              className={cn(
+                'flex items-center justify-between gap-3 relative z-10 transition-all duration-300',
+                isScrolledHeader ? 'pb-2' : 'flex-col sm:flex-row sm:items-center pb-4'
+              )}
+            >
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h1
+                    className={cn(
+                      'font-display font-bold text-slate-900 tracking-tight transition-all duration-300 truncate',
+                      isScrolledHeader ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl'
+                    )}
+                  >
                     {searchQuery ? 'Search Results' : currentTag ? `#${currentTag}` : 'All Discussions'}
                   </h1>
 
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold border border-slate-200/70">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold border border-slate-200/70 shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                     <span>{formatMetric(totalQuestions)}</span>
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                  {searchQuery
-                    ? `Showing query matches for "${searchQuery}" across title, body, and tags.`
-                    : currentTag
-                    ? `Showing community discussions tagged with #${currentTag}.`
-                    : 'Explore, debug, and contribute solutions across the collective architecture stack.'}
-                </p>
+                {/* Subtitle description collapses smoothly when scrolled */}
+                <div
+                  className={cn(
+                    'transition-all duration-300 ease-out overflow-hidden',
+                    isScrolledHeader ? 'max-h-0 opacity-0 mt-0' : 'max-h-16 opacity-100 mt-1'
+                  )}
+                >
+                  <p className="text-xs sm:text-sm text-slate-500">
+                    {searchQuery
+                      ? `Showing query matches for "${searchQuery}" across title, body, and tags.`
+                      : currentTag
+                      ? `Showing community discussions tagged with #${currentTag}.`
+                      : 'Explore, debug, and contribute solutions across the collective architecture stack.'}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+              {/* Action Button: contracts slightly when sticky */}
+              <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
                 <Button
                   variant="glow"
+                  size={isScrolledHeader ? 'sm' : 'default'}
                   onClick={() => navigate('/ask')}
-                  className="gap-1.5"
+                  className={cn(
+                    'gap-1.5 transition-all duration-300',
+                    isScrolledHeader ? 'px-3 py-1.5 text-xs shadow-xs' : 'px-4 py-2'
+                  )}
                 >
                   <PlusCircle className="w-4 h-4" />
-                  <span>New Discussion</span>
+                  <span>{isScrolledHeader ? 'New' : 'New Discussion'}</span>
                 </Button>
               </div>
             </div>
 
             {/* Filter & Sort Tab Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 -mx-6 -mb-6 px-6 py-3.5 bg-slate-50/70 rounded-b-xl">
+            <div
+              className={cn(
+                'flex flex-wrap items-center justify-between gap-2.5 transition-all duration-300 rounded-b-xl',
+                isScrolledHeader
+                  ? 'pt-2 border-t border-slate-100/80 -mx-4 sm:-mx-5 -mb-2.5 px-4 sm:px-5 py-2 bg-slate-50/50'
+                  : 'pt-3.5 border-t border-slate-100 -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 px-5 sm:px-6 py-3 bg-slate-50/70'
+              )}
+            >
               {/* Sort Tabs with animated pulse indicator */}
               <SortTabs currentSort={currentSort} onSortChange={handleSortChange} />
 
               <button
                 type="button"
                 onClick={() => setShowFilterPanel(!showFilterPanel)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors shadow-2xs cursor-pointer select-none ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors shadow-2xs cursor-pointer select-none ${
                   showFilterPanel || currentTag
                     ? 'bg-indigo-50 border-indigo-200 text-primary font-semibold'
                     : 'bg-white border-slate-200 text-slate-700 hover:text-primary hover:border-indigo-300'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
-                <span>Filter</span>
+                <span className="hidden sm:inline">Filter</span>
                 {currentTag && (
                   <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                 )}
@@ -383,9 +447,9 @@ export function QuestionsFeed() {
           )}
         </section>
 
-        {/* Right Sidebar Column (Docked to the right edge, Collapsible) */}
+        {/* Right Sidebar Column (Docked to the right edge, Collapsible, Fits in 1 Screen) */}
         {rightSidebarOpen && (
-          <div className="w-full lg:w-80 xl:w-84 2xl:w-96 shrink-0 sticky top-24 transition-all duration-300 animate-in fade-in-50">
+          <div className="w-full lg:w-80 xl:w-84 2xl:w-96 shrink-0 sticky top-[68px] max-h-[calc(100vh-5rem)] overflow-hidden transition-all duration-300 animate-in fade-in-50">
             <RightSidebar onTagClick={handleTagClick} />
           </div>
         )}

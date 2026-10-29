@@ -29,6 +29,18 @@ export function Navbar({ onSearch, searchQuery = '' }) {
     toggleRightSidebar,
   } = useLayoutStore();
 
+  const [isScrolled, setIsScrolled] = React.useState(false);
+
+  // Dynamic scroll listener for shrinking motion & glassmorphism
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   // Keyboard shortcuts: "/" to search, Ctrl+B for left sidebar, Ctrl+] for right sidebar
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -57,9 +69,21 @@ export function Navbar({ onSearch, searchQuery = '' }) {
   }, [toggleLeftSidebar, toggleRightSidebar]);
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all">
+    <header
+      className={cn(
+        'sticky top-0 z-30 transition-all duration-300 ease-out border-b',
+        isScrolled
+          ? 'bg-white/80 backdrop-blur-xl border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)]'
+          : 'bg-white/95 backdrop-blur-md border-slate-200/80'
+      )}
+    >
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12">
-        <div className="flex items-center justify-between h-16 gap-4">
+        <div
+          className={cn(
+            'flex items-center justify-between gap-4 transition-all duration-300 ease-out',
+            isScrolled ? 'h-13' : 'h-16'
+          )}
+        >
           {/* Left Brand & Left Sidebar Toggle */}
           <div className="flex items-center gap-2.5 shrink-0">
             {/* Left Sidebar Toggle Button (Linear / VS Code style) */}
