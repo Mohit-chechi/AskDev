@@ -17,6 +17,7 @@ import commentsRouter from './routes/comments.js';
 import tagsRouter from './routes/tags.js';
 import notificationsRouter from './routes/notifications.js';
 import flagsRouter from './routes/flags.js';
+import communitiesRouter from './routes/communities.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -65,6 +66,7 @@ app.use('/api/questions', devAuth, questionsRouter);
 app.use('/api/tags', devAuth, tagsRouter);
 app.use('/api/notifications', devAuth, notificationsRouter);
 app.use('/api/flags', devAuth, flagsRouter);
+app.use('/api/communities', devAuth, communitiesRouter);
 
 // Global Error Handler
 app.use((err, req, res, next) => {

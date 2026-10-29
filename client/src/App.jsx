@@ -18,9 +18,11 @@ import { CommunityDetail } from '@/pages/CommunityDetail';
 import { UserProfile } from '@/pages/UserProfile';
 import { NotificationsCenter } from '@/pages/NotificationsCenter';
 import { NotFound } from '@/pages/NotFound';
+import { CreateCommunityWizard } from '@/components/community/CreateCommunityWizard';
 
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [isCommunityWizardOpen, setIsCommunityWizardOpen] = useState(false);
   const { fetchCurrentUser, fetchNotifications } = useAuthStore();
   const { leftSidebarOpen, toggleLeftSidebar } = useLayoutStore();
 
@@ -28,6 +30,28 @@ export default function App() {
     fetchCurrentUser();
     fetchNotifications();
   }, [fetchCurrentUser, fetchNotifications]);
+
+  // Global click interceptor for "Start a community" buttons across all components
+  useEffect(() => {
+    const handleGlobalClick = (e) => {
+      const target = e.target.closest('button, a');
+      if (!target) return;
+      const text = (target.textContent || '').trim().toLowerCase();
+      if (
+        text.includes('start a community') ||
+        text.includes('create guild') ||
+        text.includes('propose new collective') ||
+        target.dataset.action === 'start-community'
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsCommunityWizardOpen(true);
+      }
+    };
+
+    document.addEventListener('click', handleGlobalClick, true);
+    return () => document.removeEventListener('click', handleGlobalClick, true);
+  }, []);
 
   return (
     <BrowserRouter>
@@ -87,6 +111,12 @@ export default function App() {
 
         {/* Linear/Vercel Full Footer */}
         <Footer />
+
+        {/* Global Community Creator Wizard Modal */}
+        <CreateCommunityWizard
+          isOpen={isCommunityWizardOpen}
+          onClose={() => setIsCommunityWizardOpen(false)}
+        />
 
         {/* Global Toast Engine */}
         <Toaster />
