@@ -9,6 +9,7 @@ import {
   Activity,
   Sparkles,
   PanelLeftClose,
+  Flame,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLayoutStore } from '@/store/useLayoutStore';
