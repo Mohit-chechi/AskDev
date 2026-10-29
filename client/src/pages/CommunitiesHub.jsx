@@ -573,7 +573,10 @@ export function CommunitiesHub() {
                           key={guild.id}
                           className="md:col-span-8 flex flex-col rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all overflow-hidden group"
                         >
-                          <div className="relative h-44 bg-slate-950 p-6 flex flex-col justify-between overflow-hidden tech-grid-pattern">
+                          <div
+                            onClick={() => navigate(`/communities/${guild.id}`)}
+                            className="relative h-44 bg-slate-950 p-6 flex flex-col justify-between overflow-hidden tech-grid-pattern cursor-pointer"
+                          >
                             <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-gradient-to-tr from-cyan-500/20 via-blue-500/10 to-transparent blur-2xl pointer-events-none" />
                             <div className="absolute right-8 top-1/2 -translate-y-1/2 font-display font-black text-white/5 text-9xl select-none pointer-events-none">
                               ▲
@@ -598,7 +601,7 @@ export function CommunitiesHub() {
                                 </div>
                                 <div>
                                   <div className="flex items-center gap-2">
-                                    <h3 className="font-display font-bold text-xl text-white tracking-tight">
+                                    <h3 className="font-display font-bold text-xl text-white tracking-tight group-hover:text-cyan-300 transition-colors">
                                       {guild.name}
                                     </h3>
                                     <CheckCircle2 className="w-4 h-4 text-cyan-400 fill-cyan-400/20" />
@@ -614,7 +617,10 @@ export function CommunitiesHub() {
                           </div>
 
                           <div className="p-5 flex flex-col flex-1 justify-between gap-4">
-                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
+                            <p
+                              onClick={() => navigate(`/communities/${guild.id}`)}
+                              className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans cursor-pointer hover:text-slate-900 transition-colors"
+                            >
                               {guild.description}
                             </p>
                             <div className="grid grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 font-mono">
@@ -691,7 +697,10 @@ export function CommunitiesHub() {
                         key={guild.id}
                         className="md:col-span-4 flex flex-col rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all overflow-hidden group"
                       >
-                        <div className="relative h-44 bg-gradient-to-br from-violet-950 via-slate-950 to-indigo-950 p-6 flex flex-col justify-between overflow-hidden tech-grid-pattern">
+                        <div
+                          onClick={() => navigate(`/communities/${guild.id}`)}
+                          className="relative h-44 bg-gradient-to-br from-violet-950 via-slate-950 to-indigo-950 p-6 flex flex-col justify-between overflow-hidden tech-grid-pattern cursor-pointer"
+                        >
                           <div className="absolute -right-6 -bottom-6 w-36 h-36 bg-purple-500/20 blur-2xl pointer-events-none" />
                           <div className="flex items-center justify-between relative z-10">
                             <span className="px-2 py-0.5 rounded-full bg-violet-400/20 text-violet-200 font-mono text-[11px] font-semibold border border-violet-400/30">
@@ -704,14 +713,19 @@ export function CommunitiesHub() {
                               <Cpu className="w-6 h-6 text-violet-300" />
                             </div>
                             <div>
-                              <h3 className="font-display font-bold text-lg text-white">AI &amp; ML Lab</h3>
+                              <h3 className="font-display font-bold text-lg text-white group-hover:text-violet-300 transition-colors">
+                                {guild.name}
+                              </h3>
                               <span className="text-xs font-mono text-violet-300">26.1k builders</span>
                             </div>
                           </div>
                         </div>
 
                         <div className="p-5 flex flex-col flex-1 justify-between gap-4">
-                          <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                          <p
+                            onClick={() => navigate(`/communities/${guild.id}`)}
+                            className="text-xs text-slate-600 leading-relaxed font-sans cursor-pointer hover:text-slate-900 transition-colors"
+                          >
                             {guild.description}
                           </p>
                           <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 font-mono">
@@ -774,8 +788,9 @@ export function CommunitiesHub() {
                       className="md:col-span-4 flex flex-col rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all overflow-hidden group"
                     >
                       <div
+                        onClick={() => navigate(`/communities/${guild.id}`)}
                         className={cn(
-                          'relative h-32 p-5 flex flex-col justify-between overflow-hidden tech-grid-pattern',
+                          'relative h-32 p-5 flex flex-col justify-between overflow-hidden tech-grid-pattern cursor-pointer',
                           guild.bannerGradient
                         )}
                       >
@@ -800,14 +815,19 @@ export function CommunitiesHub() {
                             ) : null}
                           </div>
                           <div>
-                            <h4 className="font-display font-bold text-base text-white">{guild.name}</h4>
+                            <h4 className="font-display font-bold text-base text-white group-hover:text-cyan-300 transition-colors">
+                              {guild.name}
+                            </h4>
                             <span className="text-xs font-mono text-slate-300/80">{guild.subtitle}</span>
                           </div>
                         </div>
                       </div>
 
                       <div className="p-5 flex flex-col flex-1 justify-between gap-3.5">
-                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                        <p
+                          onClick={() => navigate(`/communities/${guild.id}`)}
+                          className="text-xs text-slate-600 line-clamp-2 leading-relaxed cursor-pointer hover:text-slate-900 transition-colors"
+                        >
                           {guild.description}
                         </p>
                         <div className="flex items-center justify-between text-xs font-mono text-slate-500 py-2 border-y border-slate-100">
@@ -870,10 +890,13 @@ export function CommunitiesHub() {
                     >
                       <div className="p-5 flex flex-col justify-between gap-4">
                         <div className="flex items-start justify-between">
-                          <div className="flex items-center gap-3">
+                          <div
+                            onClick={() => navigate(`/communities/${guild.id}`)}
+                            className="flex items-center gap-3 cursor-pointer group"
+                          >
                             <div
                               className={cn(
-                                'w-11 h-11 rounded-xl flex items-center justify-center',
+                                'w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105',
                                 guild.logoBg
                               )}
                             >
@@ -881,7 +904,7 @@ export function CommunitiesHub() {
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <h4 className="font-display font-bold text-base text-slate-900">
+                                <h4 className="font-display font-bold text-base text-slate-900 group-hover:text-primary transition-colors">
                                   {guild.name}
                                 </h4>
                                 <span
@@ -988,7 +1011,7 @@ export function CommunitiesHub() {
               {joinedGuilds.map((g) => (
                 <div
                   key={g.id}
-                  onClick={() => navigate('/discussions')}
+                  onClick={() => navigate(`/communities/${g.id}`)}
                   className="p-2.5 rounded-xl border border-slate-200/70 hover:border-slate-300 hover:bg-slate-50/80 flex items-center justify-between transition-all group cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">

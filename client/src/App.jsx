@@ -14,6 +14,7 @@ import { QuestionDetail } from '@/pages/QuestionDetail';
 import { AskQuestion } from '@/pages/AskQuestion';
 import { TagsDirectory } from '@/pages/TagsDirectory';
 import { CommunitiesHub } from '@/pages/CommunitiesHub';
+import { CommunityDetail } from '@/pages/CommunityDetail';
 import { UserProfile } from '@/pages/UserProfile';
 import { NotificationsCenter } from '@/pages/NotificationsCenter';
 import { NotFound } from '@/pages/NotFound';
@@ -69,6 +70,8 @@ export default function App() {
                 <Route path="/tags" element={<CommunitiesHub />} />
                 <Route path="/communities" element={<CommunitiesHub />} />
                 <Route path="/community" element={<CommunitiesHub />} />
+                <Route path="/communities/:slug" element={<CommunityDetail />} />
+                <Route path="/community/:slug" element={<CommunityDetail />} />
                 <Route path="/tags-directory" element={<TagsDirectory />} />
                 <Route path="/profile" element={<UserProfile />} />
                 <Route path="/profile/:id" element={<UserProfile />} />
