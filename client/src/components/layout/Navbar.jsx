@@ -83,15 +83,18 @@ export function Navbar({ onSearch, searchQuery = '' }) {
       className={cn(
         'sticky top-0 z-30 transition-all duration-300 ease-out border-b',
         isScrolled
-          ? 'bg-white/85 backdrop-blur-xl border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)]'
-          : 'bg-white/95 backdrop-blur-md border-slate-200/80'
+          ? 'bg-white/90 backdrop-blur-xl border-slate-200/90 shadow-[0_4px_24px_-4px_rgba(15,23,42,0.08)]'
+          : 'bg-white/95 backdrop-blur-md border-slate-200/80 shadow-[0_1px_3px_0_rgba(0,0,0,0.02)]'
       )}
     >
+      {/* Sleek top brand accent line */}
+      <div className="h-[2.5px] w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600 opacity-90" />
+
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
         <div
           className={cn(
-            'flex items-center justify-between gap-3 sm:gap-4 transition-all duration-300 ease-out',
-            isScrolled ? 'h-13' : 'h-15'
+            'flex items-center justify-between gap-3 sm:gap-6 transition-all duration-300 ease-out',
+            isScrolled ? 'py-2.5 sm:py-3' : 'py-3.5 sm:py-4.5'
           )}
         >
           {/* LEFT: New Brand Logo matching Image 2 */}
@@ -100,7 +103,7 @@ export function Navbar({ onSearch, searchQuery = '' }) {
             <button
               type="button"
               onClick={toggleLeftSidebar}
-              className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="lg:hidden p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
               aria-label="Toggle Sidebar"
             >
               <Menu className="w-5 h-5" />
@@ -108,21 +111,21 @@ export function Navbar({ onSearch, searchQuery = '' }) {
 
             <Link
               to="/"
-              className="flex items-center gap-2 focus:outline-none group select-none shrink-0"
+              className="flex items-center gap-2.5 focus:outline-none group select-none shrink-0"
               title="AskDev Home"
             >
-              {/* Teal/Indigo rounded square robot badge */}
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-                <BotIcon className="w-5 h-5 text-white stroke-[2.2]" />
+              {/* Teal/Emerald rounded square robot badge matching Image 2 */}
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-500 via-emerald-600 to-teal-600 flex items-center justify-center shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                <BotIcon className="w-5 h-5 sm:w-6 sm:h-6 text-white stroke-[2.2]" />
               </div>
 
               {/* Brand Title: AskDev with colored Dot */}
               <div className="flex items-center">
-                <span className="font-display text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                  Ask<span className="text-primary">Dev</span>
+                <span className="font-display text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+                  Ask<span className="text-primary font-bold">Dev</span>
                 </span>
                 <span
-                  className="w-2 h-2 rounded-full bg-emerald-500 ml-1 self-center ring-2 ring-white"
+                  className="w-2.5 h-2.5 rounded-full bg-emerald-500 ml-1.5 self-center ring-2 ring-white"
                   title="Online Platform"
                 />
               </div>
@@ -142,16 +145,16 @@ export function Navbar({ onSearch, searchQuery = '' }) {
               }}
               className="relative w-full"
             >
-              <div className="relative flex items-center w-full rounded-full border border-slate-300/90 hover:border-slate-400/80 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 bg-white transition-all shadow-2xs">
+              <div className="relative flex items-center w-full h-11 sm:h-12 px-3.5 sm:px-4 rounded-full border border-slate-300/80 hover:border-slate-400 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 bg-slate-50/60 hover:bg-white focus-within:bg-white transition-all shadow-2xs">
                 {/* Left Mini Bot Badge inside Search Pill */}
-                <div className="pl-2.5 pr-1.5 flex items-center shrink-0">
-                  <div className="w-6 h-6 rounded-md bg-emerald-100/80 text-emerald-700 flex items-center justify-center">
-                    <BotIcon className="w-3.5 h-3.5 text-emerald-700 stroke-[2.5]" />
+                <div className="flex items-center shrink-0 mr-2.5">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-100/90 text-emerald-700 flex items-center justify-center">
+                    <BotIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-700 stroke-[2.4]" />
                   </div>
                 </div>
 
                 {/* Magnifying Glass Icon */}
-                <Search className="w-4 h-4 text-slate-400 shrink-0 pointer-events-none mr-2" />
+                <Search className="w-4 h-4 text-slate-400 shrink-0 pointer-events-none mr-2.5" />
 
                 {/* Input Text */}
                 <input
@@ -160,11 +163,11 @@ export function Navbar({ onSearch, searchQuery = '' }) {
                   value={searchQuery}
                   onChange={(e) => onSearch?.(e.target.value)}
                   placeholder="Search AskDev..."
-                  className="w-full py-2 pr-10 text-xs sm:text-sm bg-transparent outline-none placeholder:text-slate-400 text-slate-800"
+                  className="w-full text-xs sm:text-sm bg-transparent outline-none placeholder:text-slate-400 text-slate-800 pr-10"
                 />
 
                 {/* Keyboard Shortcut Hint */}
-                <kbd className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 border border-slate-200 rounded">
+                <kbd className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none px-2 py-0.5 text-[11px] font-mono font-medium text-slate-400 bg-white border border-slate-200/90 rounded-md shadow-2xs">
                   /
                 </kbd>
               </div>
@@ -177,30 +180,30 @@ export function Navbar({ onSearch, searchQuery = '' }) {
             <button
               type="button"
               onClick={() => navigate('/discussions')}
-              className="p-2 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 transition-colors cursor-pointer hidden sm:flex items-center justify-center"
+              className="p-2.5 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/90 transition-colors cursor-pointer hidden sm:flex items-center justify-center"
               title="Announcements & Hot Takes"
             >
-              <Megaphone className="w-4 h-4" />
+              <Megaphone className="w-5 h-5 stroke-[1.8]" />
             </button>
 
             {/* 2. Messages Bubble Button */}
             <button
               type="button"
               onClick={() => navigate('/discussions')}
-              className="p-2 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 transition-colors cursor-pointer hidden sm:flex items-center justify-center"
+              className="p-2.5 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/90 transition-colors cursor-pointer hidden sm:flex items-center justify-center"
               title="Community Discussions"
             >
-              <MessageCircleMore className="w-4 h-4" />
+              <MessageCircleMore className="w-5 h-5 stroke-[1.8]" />
             </button>
 
             {/* 3. "+ Create" Pill Button matching Image 1 */}
             <button
               type="button"
               onClick={() => navigate('/ask')}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full border border-emerald-500/80 text-emerald-700 hover:bg-emerald-50/70 hover:border-emerald-600 text-xs font-semibold transition-all shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4.5 py-2 sm:py-2 rounded-full border border-emerald-500/90 text-emerald-700 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-600 text-xs sm:text-sm font-semibold transition-all shadow-2xs cursor-pointer"
               title="Create a new question or discussion"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <Plus className="w-4 h-4 stroke-[2.4]" />
               <span className="font-semibold">Create</span>
             </button>
 
@@ -210,22 +213,19 @@ export function Navbar({ onSearch, searchQuery = '' }) {
             {/* 5. User Profile Link / Avatar */}
             <Link
               to="/profile"
-              className="flex items-center gap-1.5 ml-1 p-0.5 rounded-full ring-2 ring-primary/20 hover:ring-primary/50 transition-all select-none"
+              className="flex items-center gap-1.5 ml-1 p-0.5 rounded-full ring-2 ring-slate-200/90 hover:ring-primary/50 transition-all select-none"
               title={user?.name ? `${user.name} Profile` : 'My Profile'}
             >
               <Avatar
                 src={user?.avatarUrl}
                 name={user?.name || 'Developer'}
                 size="sm"
-                className="w-7 h-7 sm:w-8 sm:h-8"
+                className="w-8 h-8 sm:w-9 sm:h-9"
               />
             </Link>
           </div>
         </div>
       </div>
-
-      {/* Decorative Accent Strip under navbar */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 opacity-90" />
     </header>
   );
 }
