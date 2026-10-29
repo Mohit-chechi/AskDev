@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Search,
   CheckCircle,
+  PanelRightOpen,
 } from 'lucide-react';
 import api from '@/api/axios';
 import { Button } from '@/components/ui/Button';
@@ -18,10 +19,12 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { RightSidebar } from '@/components/layout/RightSidebar';
 import { formatMetric } from '@/lib/utils';
 import { toast } from '@/components/ui/Toaster';
+import { useLayoutStore } from '@/store/useLayoutStore';
 
 export function QuestionsFeed() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { rightSidebarOpen, toggleRightSidebar } = useLayoutStore();
 
   // URL state
   const searchQuery = searchParams.get('search') || '';
@@ -380,10 +383,25 @@ export function QuestionsFeed() {
           )}
         </section>
 
-        {/* Right Sidebar Column (Docked to the right edge) */}
-        <div className="w-full lg:w-80 xl:w-84 2xl:w-96 shrink-0 sticky top-24">
-          <RightSidebar onTagClick={handleTagClick} />
-        </div>
+        {/* Right Sidebar Column (Docked to the right edge, Collapsible) */}
+        {rightSidebarOpen && (
+          <div className="w-full lg:w-80 xl:w-84 2xl:w-96 shrink-0 sticky top-24 transition-all duration-300 animate-in fade-in-50">
+            <RightSidebar onTagClick={handleTagClick} />
+          </div>
+        )}
+
+        {/* Collapsed Right Rail Quick Re-open Handle */}
+        {!rightSidebarOpen && (
+          <button
+            type="button"
+            onClick={toggleRightSidebar}
+            className="hidden lg:flex fixed right-0 top-24 z-20 items-center gap-1.5 py-1.5 px-2 bg-white hover:bg-slate-50 border border-r-0 border-slate-200/90 rounded-l-xl shadow-sm text-slate-500 hover:text-primary transition-all text-xs font-medium cursor-pointer group"
+            title="Expand Community Context Rail (Ctrl+] )"
+          >
+            <PanelRightOpen className="w-4 h-4 text-slate-400 group-hover:text-primary" />
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider hidden group-hover:inline">Info</span>
+          </button>
+        )}
       </div>
     </div>
   );

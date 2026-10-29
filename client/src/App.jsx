@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { PanelLeftOpen } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useLayoutStore } from '@/store/useLayoutStore';
 import { Navbar } from '@/components/layout/Navbar';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { Footer } from '@/components/layout/Footer';
 import { Toaster } from '@/components/ui/Toaster';
 import { StyleGuide } from '@/pages/StyleGuide';
 import { QuestionsFeed } from '@/pages/QuestionsFeed';
@@ -16,6 +19,7 @@ import { NotFound } from '@/pages/NotFound';
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const { fetchCurrentUser, fetchNotifications } = useAuthStore();
+  const { leftSidebarOpen, toggleLeftSidebar } = useLayoutStore();
 
   useEffect(() => {
     fetchCurrentUser();
@@ -28,16 +32,31 @@ export default function App() {
         {/* Top Navbar */}
         <Navbar searchQuery={searchQuery} onSearch={setSearchQuery} />
 
+        {/* Collapsed Left Sidebar Quick Re-open Handle */}
+        {!leftSidebarOpen && (
+          <button
+            type="button"
+            onClick={toggleLeftSidebar}
+            className="hidden lg:flex fixed left-0 top-24 z-20 items-center gap-1.5 py-1.5 px-2 bg-white hover:bg-slate-50 border border-l-0 border-slate-200/90 rounded-r-xl shadow-sm text-slate-500 hover:text-primary transition-all text-xs font-medium cursor-pointer group"
+            title="Expand Navigation (Ctrl+B)"
+          >
+            <PanelLeftOpen className="w-4 h-4 text-slate-400 group-hover:text-primary" />
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider hidden group-hover:inline">Nav</span>
+          </button>
+        )}
+
         {/* Main Workspace Layout (Edge-to-Edge Linear/Vercel standard) */}
         <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 sm:py-8">
           <div className="flex gap-6 xl:gap-8 items-start w-full">
-            {/* Left Authoritative Sidebar (Docked to the left edge) */}
-            <div className="hidden lg:block shrink-0">
-              <Sidebar className="sticky top-24 w-60 xl:w-64" />
-            </div>
+            {/* Left Authoritative Sidebar (Collapsible) */}
+            {leftSidebarOpen && (
+              <div className="hidden lg:block shrink-0 transition-all duration-300 animate-in fade-in-50">
+                <Sidebar className="sticky top-24 w-60 xl:w-64" />
+              </div>
+            )}
 
-            {/* Main Stage */}
-            <main className="flex-1 min-w-0">
+            {/* Main Stage (Expands fluidly when sidebars collapse) */}
+            <main className="flex-1 min-w-0 transition-all duration-300">
               <Routes>
                 <Route path="/" element={<QuestionsFeed />} />
                 <Route path="/discussions" element={<QuestionsFeed />} />
@@ -56,6 +75,9 @@ export default function App() {
             </main>
           </div>
         </div>
+
+        {/* Linear/Vercel Full Footer */}
+        <Footer />
 
         {/* Global Toast Engine */}
         <Toaster />

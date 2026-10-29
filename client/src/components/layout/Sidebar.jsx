@@ -8,8 +8,10 @@ import {
   Bookmark,
   Activity,
   Sparkles,
+  PanelLeftClose,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLayoutStore } from '@/store/useLayoutStore';
 
 const NAV_ITEMS = [
   {
@@ -29,9 +31,25 @@ const NAV_ITEMS = [
 
 export function Sidebar({ className }) {
   const location = useLocation();
+  const { toggleLeftSidebar } = useLayoutStore();
 
   return (
-    <aside className={cn('w-60 xl:w-64 shrink-0 space-y-6 select-none', className)}>
+    <aside className={cn('w-60 xl:w-64 shrink-0 space-y-5 select-none', className)}>
+      {/* Quick Collapse Header */}
+      <div className="flex items-center justify-between px-3 pb-1">
+        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+          Navigation
+        </span>
+        <button
+          type="button"
+          onClick={toggleLeftSidebar}
+          className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+          title="Collapse Sidebar (Ctrl+B)"
+        >
+          <PanelLeftClose className="w-4 h-4" />
+        </button>
+      </div>
+
       <nav className="space-y-6">
         {NAV_ITEMS.map((section) => (
           <div key={section.group} className="space-y-1.5">

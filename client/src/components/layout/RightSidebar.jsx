@@ -1,6 +1,7 @@
 import React from 'react';
-import { Lightbulb, CheckCircle2, Tag, TrendingUp, Sparkles, ArrowRight } from 'lucide-react';
+import { Lightbulb, CheckCircle2, Tag, TrendingUp, Sparkles, ArrowRight, PanelRightClose } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLayoutStore } from '@/store/useLayoutStore';
 
 const POPULAR_TAGS = [
   { name: 'typescript', count: '124,190', color: 'bg-blue-50 text-blue-700 border-blue-200/60' },
@@ -31,8 +32,25 @@ const HOT_THREADS = [
 ];
 
 export function RightSidebar({ onTagClick }) {
+  const { toggleRightSidebar } = useLayoutStore();
+
   return (
-    <aside className="w-full space-y-6">
+    <aside className="w-full space-y-4">
+      {/* Quick Collapse Header */}
+      <div className="flex items-center justify-between px-1">
+        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+          Community Context
+        </span>
+        <button
+          type="button"
+          onClick={toggleRightSidebar}
+          className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+          title="Collapse Right Rail (Ctrl+] )"
+        >
+          <PanelRightClose className="w-4 h-4" />
+        </button>
+      </div>
+
       {/* 1. Community Guidelines / The Art of Discussing */}
       <div className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-sm relative overflow-hidden">
         <div className="absolute -top-12 -right-12 w-28 h-28 bg-indigo-100/50 rounded-full blur-xl pointer-events-none" />
