@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Lightbulb,
   X,
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import api from '@/api/axios';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useAuthModalStore } from '@/store/useAuthModalStore';
 import { Button } from '@/components/ui/Button';
 import { TagChip } from '@/components/ui/TagChip';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
@@ -30,33 +31,52 @@ import { cn } from '@/lib/utils';
 
 export function AskQuestion() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuthStore();
+  const { openAuthModal } = useAuthModalStore();
 
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [tags, setTags] = useState([]);
   const [tagInput, setTagInput] = useState('');
   const [availableTags, setAvailableTags] = useState([]);
+  const [communities, setCommunities] = useState([]);
+  const [selectedCommunityId, setSelectedCommunityId] = useState('');
 
   const [activeTab, setActiveTab] = useState('write'); // 'write' | 'preview'
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 
-  // Fetch popular tags for suggestions
+  // Fetch popular tags & communities
   useEffect(() => {
-    async function loadTags() {
+    async function loadFormData() {
       try {
-        const res = await api.get('/tags');
-        if (res.data?.tags) {
-          setAvailableTags(res.data.tags);
+        const [tagsRes, commRes] = await Promise.all([
+          api.get('/tags'),
+          api.get('/communities'),
+        ]);
+        if (tagsRes.data?.tags) {
+          setAvailableTags(tagsRes.data.tags);
+        }
+        if (Array.isArray(commRes.data?.communities)) {
+          setCommunities(commRes.data.communities);
+          const preselect = (searchParams.get('community') || '').trim().toLowerCase();
+          if (preselect) {
+            const match = commRes.data.communities.find(
+              (c) => c.slug?.toLowerCase() === preselect || String(c._id) === preselect
+            );
+            if (match) {
+              setSelectedCommunityId(match._id);
+            }
+          }
         }
       } catch (err) {
-        console.error('Failed to load tag suggestions:', err);
+        console.error('Failed to load ask form suggestions:', err);
       }
     }
-    loadTags();
-  }, []);
+    loadFormData();
+  }, [searchParams]);
 
   // Tag manipulation
   const handleAddTag = (rawTag) => {
@@ -138,6 +158,10 @@ export function AskQuestion() {
   // Submission handler
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!user) {
+      openAuthModal({ mode: 'login', reason: 'Sign in before publishing your question.' });
+      return;
+    }
     if (!validateForm()) {
       toast.error('Please resolve the errors highlighted below');
       return;
@@ -149,6 +173,7 @@ export function AskQuestion() {
         title: title.trim(),
         body: body.trim(),
         tags,
+        communityId: selectedCommunityId || null,
       });
 
       toast.success('Question published successfully!');
@@ -192,6 +217,20 @@ export function AskQuestion() {
             <span>Community Guidelines Enforced</span>
           </div>
         </div>
+
+        {/* Sign-in reminder for guests */}
+        {!user && (
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900">
+            <span>You need to be signed in before publishing a post.</span>
+            <button
+              type="button"
+              onClick={() => openAuthModal({ mode: 'login', reason: 'Sign in to publish your question.' })}
+              className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer"
+            >
+              Sign In
+            </button>
+          </div>
+        )}
 
         {/* Informational Banner with Lightbulb Icon */}
         {!bannerDismissed && (
@@ -589,6 +628,32 @@ export function AskQuestion() {
                   })}
                 </div>
               )}
+            </div>
+
+            {/* Section 4: Optional Community */}
+            <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-2">
+              <label
+                htmlFor="question-community-select"
+                className="font-display text-sm sm:text-base font-bold text-slate-900 block"
+              >
+                Community <span className="text-xs font-normal text-slate-400">(optional)</span>
+              </label>
+              <p className="text-xs text-slate-500">
+                Publish into a specific community hub, or leave on the general feed.
+              </p>
+              <select
+                id="question-community-select"
+                value={selectedCommunityId}
+                onChange={(e) => setSelectedCommunityId(e.target.value)}
+                className="w-full sm:max-w-sm px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-indigo-500 cursor-pointer"
+              >
+                <option value="">General Feed (No community)</option>
+                {communities.map((comm) => (
+                  <option key={comm._id} value={comm._id}>
+                    r/{comm.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Bottom Actions Bar */}

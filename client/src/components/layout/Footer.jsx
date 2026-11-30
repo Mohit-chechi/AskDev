@@ -22,7 +22,7 @@ export function Footer() {
 
               <div className="flex items-center gap-1.5">
                 <span className="font-display text-lg font-bold text-slate-900 tracking-tight">
-                  Dev<span className="text-primary">Query</span>
+                  Ask<span className="text-primary">Dev</span>
                 </span>
                 <span className="px-1.5 py-0.5 rounded-md bg-indigo-50 border border-indigo-200/80 text-indigo-700 font-mono text-[9px] font-bold uppercase tracking-wider">
                   hub
@@ -140,7 +140,7 @@ export function Footer() {
         {/* Bottom Credits & Copyright */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p className="flex items-center gap-1.5">
-            <span>© 2026 DevQuery Hub. Designed with precision for developers worldwide.</span>
+            <span>© 2026 AskDev Hub. Designed for developer discussions and Q&amp;A.</span>
           </p>
 
           <div className="flex items-center gap-4 text-xs">

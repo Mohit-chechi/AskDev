@@ -15,9 +15,12 @@ import {
   Send,
   Flame,
   Bookmark,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import api from '@/api/axios';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useAuthModalStore } from '@/store/useAuthModalStore';
 import { Button } from '@/components/ui/Button';
 import { VoteControl } from '@/components/ui/VoteControl';
 import { TagChip } from '@/components/ui/TagChip';
@@ -26,11 +29,16 @@ import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
 import { toast } from '@/components/ui/Toaster';
 import { formatRelativeTime, formatMetric, cn } from '@/lib/utils';
+import { PostMedia } from '@/components/feed/PostMedia';
+import { ReportModal } from '@/components/feed/ReportModal';
+import { EditPostModal } from '@/components/feed/EditPostModal';
+import { ConfirmDeleteModal } from '@/components/feed/ConfirmDeleteModal';
 
 export function QuestionDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  const { openAuthModal } = useAuthModalStore();
 
   const [question, setQuestion] = useState(null);
   const [answers, setAnswers] = useState([]);
@@ -52,6 +60,19 @@ export function QuestionDetail() {
   const [commentInputs, setCommentInputs] = useState({});
   const [submittingComment, setSubmittingComment] = useState(false);
 
+  // Bookmark, Report & Owner Edit/Delete State
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [isBookmarking, setIsBookmarking] = useState(false);
+  const [reportTarget, setReportTarget] = useState(null); // { targetType, targetId, targetTitle }
+  const [showEditPostModal, setShowEditPostModal] = useState(false);
+  const [showDeletePostModal, setShowDeletePostModal] = useState(false);
+
+  // Answer Edit / Delete State
+  const [editingAnswerId, setEditingAnswerId] = useState(null);
+  const [editingAnswerBody, setEditingAnswerBody] = useState('');
+  const [savingAnswer, setSavingAnswer] = useState(false);
+  const [deleteAnswerTargetId, setDeleteAnswerTargetId] = useState(null);
+
   // Fetch question and details
   const fetchQuestionDetail = useCallback(async () => {
     setLoading(true);
@@ -60,18 +81,32 @@ export function QuestionDetail() {
       const res = await api.get(`/questions/${slug}`);
       const data = res.data;
       setQuestion(data.question);
+      setIsBookmarked(Boolean(data.question?.isBookmarked));
       setAnswers(data.answers || []);
       setComments(data.comments || []);
-      setAnswerComments(data.answerComments || {});
+
+      const hydratedAnswerComments = {};
+      (data.answers || []).forEach((ans) => {
+        hydratedAnswerComments[ans._id] = ans.comments || [];
+      });
+      setAnswerComments(hydratedAnswerComments);
     } catch (err) {
       console.error('Failed to load question detail:', err);
       setError(err.response?.data?.error || 'Question not found');
     } finally {
       setLoading(false);
     }
-  }, [slug]);
+  }, [slug, user?._id]);
 
   useEffect(() => {
+    setReportTarget(null);
+    setShowEditPostModal(false);
+    setShowDeletePostModal(false);
+    setEditingAnswerId(null);
+    setEditingAnswerBody('');
+    setDeleteAnswerTargetId(null);
+    setActiveCommentForm(null);
+    setCommentInputs({});
     fetchQuestionDetail();
   }, [fetchQuestionDetail]);
 
@@ -79,13 +114,13 @@ export function QuestionDetail() {
   const isQuestionAuthor = Boolean(
     user &&
     question &&
-    (user._id === question.authorId?._id || user._id === question.authorId)
+    String(user._id) === String(question.authorId?._id || question.authorId)
   );
 
   // Vote on Question
   const handleQuestionVote = async (newDirection) => {
     if (!user) {
-      toast.error('Please log in to vote');
+      openAuthModal({ mode: 'login', reason: 'Sign in to vote on this post.' });
       return;
     }
     const oldScore = question.voteScore;
@@ -131,7 +166,7 @@ export function QuestionDetail() {
   // Vote on Answer
   const handleAnswerVote = async (answerId, newDirection) => {
     if (!user) {
-      toast.error('Please log in to vote');
+      openAuthModal({ mode: 'login', reason: 'Sign in to vote on answers.' });
       return;
     }
 
@@ -221,6 +256,10 @@ export function QuestionDetail() {
   // Submit Answer
   const handlePostAnswer = async (e) => {
     e.preventDefault();
+    if (!user) {
+      openAuthModal({ mode: 'login', reason: 'Sign in to submit an answer.' });
+      return;
+    }
     if (newAnswerBody.trim().length < 10) {
       toast.error('Answer body must be at least 10 characters');
       return;
@@ -246,6 +285,10 @@ export function QuestionDetail() {
 
   // Submit Comment (on Question or on Answer)
   const handlePostComment = async (targetType, targetId) => {
+    if (!user) {
+      openAuthModal({ mode: 'login', reason: 'Sign in to post a comment.' });
+      return;
+    }
     const text = (commentInputs[targetId] || '').trim();
     if (text.length < 5) {
       toast.error('Comment must be at least 5 characters');
@@ -287,6 +330,115 @@ export function QuestionDetail() {
     }
   };
 
+  // Toggle Bookmark
+  const handleToggleBookmark = async () => {
+    if (!user) {
+      openAuthModal({ mode: 'login', reason: 'Sign in to save posts to your bookmarks.' });
+      return;
+    }
+    if (!question?._id || isBookmarking) return;
+    const nextState = !isBookmarked;
+    setIsBookmarked(nextState);
+    setIsBookmarking(true);
+    try {
+      if (nextState) {
+        await api.post(`/questions/${question._id}/bookmark`);
+        toast.success('Post saved to bookmarks');
+      } else {
+        await api.delete(`/questions/${question._id}/bookmark`);
+        toast.success('Removed from bookmarks');
+      }
+    } catch (err) {
+      setIsBookmarked(!nextState);
+      toast.error(err.response?.data?.error || 'Failed to update bookmark');
+    } finally {
+      setIsBookmarking(false);
+    }
+  };
+
+  // Post updated callback
+  const handlePostUpdated = (updatedQuestion) => {
+    if (!updatedQuestion) return;
+    setQuestion((prev) => ({ ...prev, ...updatedQuestion }));
+    if (updatedQuestion.slug && updatedQuestion.slug !== slug) {
+      navigate(`/questions/${updatedQuestion.slug}`, { replace: true });
+    }
+  };
+
+  // Delete Question
+  const handleDeleteQuestion = async () => {
+    if (!question?._id) return;
+    try {
+      await api.delete(`/questions/${question._id}`);
+      toast.success('Post deleted');
+      setShowDeletePostModal(false);
+      navigate('/', { replace: true });
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to delete post');
+    }
+  };
+
+  // Edit Answer
+  const handleSaveAnswerEdit = async (answerId) => {
+    if (savingAnswer) return;
+    if (editingAnswerBody.trim().length < 10) {
+      toast.error('Answer body must be at least 10 characters');
+      return;
+    }
+    setSavingAnswer(true);
+    try {
+      const res = await api.put(`/answers/${answerId}`, { body: editingAnswerBody.trim() });
+      const updated = res.data.answer;
+      setAnswers((prev) =>
+        prev.map((a) => (a._id === answerId ? { ...a, body: updated.body, updatedAt: updated.updatedAt } : a))
+      );
+      setEditingAnswerId(null);
+      setEditingAnswerBody('');
+      toast.success('Answer updated');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to update answer');
+    } finally {
+      setSavingAnswer(false);
+    }
+  };
+
+  // Delete Answer
+  const handleDeleteAnswer = async () => {
+    if (!deleteAnswerTargetId) return;
+    try {
+      await api.delete(`/answers/${deleteAnswerTargetId}`);
+      const deletedAns = answers.find((a) => a._id === deleteAnswerTargetId);
+      setAnswers((prev) => prev.filter((a) => a._id !== deleteAnswerTargetId));
+      setQuestion((prev) => ({
+        ...prev,
+        answerCount: Math.max(0, (prev.answerCount || 1) - 1),
+        acceptedAnswerId: deletedAns?.isAccepted ? null : prev.acceptedAnswerId,
+      }));
+      toast.success('Answer deleted');
+      setDeleteAnswerTargetId(null);
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to delete answer');
+    }
+  };
+
+  // Delete Comment (own comment)
+  const handleDeleteComment = async (targetType, targetId, commentId) => {
+    try {
+      await api.delete(`/comments/${commentId}`);
+      if (targetType === 'Question') {
+        setComments((prev) => prev.filter((c) => c._id !== commentId));
+      } else {
+        setAnswerComments((prev) => ({
+          ...prev,
+          [targetId]: (prev[targetId] || []).filter((c) => c._id !== commentId),
+        }));
+      }
+      toast.success('Comment deleted');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to delete comment');
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -325,6 +477,15 @@ export function QuestionDetail() {
 
   const questionAuthor = question.author || question.authorId || {};
   const hasAccepted = Boolean(question.acceptedAnswerId) || question.isAccepted;
+  const resolvedUserVotedOption =
+    question.userVotedOption ??
+    (() => {
+      if (!user?._id || !Array.isArray(question.votedBy)) return null;
+      const match = question.votedBy.find(
+        (v) => String(v.userId?._id || v.userId) === String(user._id)
+      );
+      return match ? match.optionIndex : null;
+    })();
 
   return (
     <div className="w-full space-y-6 pb-16">
@@ -362,6 +523,19 @@ export function QuestionDetail() {
         <div className="flex flex-wrap items-center justify-between gap-y-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {/* Status Flair */}
+            {question.communityId?.slug && (
+              <Link
+                to={`/communities/${question.communityId.slug}`}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition hover:opacity-80"
+                style={{
+                  backgroundColor: `${question.communityId.baseColor || '#10b981'}15`,
+                  color: question.communityId.baseColor || '#059669',
+                  borderColor: `${question.communityId.baseColor || '#10b981'}35`,
+                }}
+              >
+                <span>r/{question.communityId.name || question.communityId.slug}</span>
+              </Link>
+            )}
             {hasAccepted && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold text-[11px]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -389,23 +563,49 @@ export function QuestionDetail() {
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:text-primary hover:bg-white text-xs font-medium transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:text-primary hover:bg-white text-xs font-medium transition-colors cursor-pointer"
             >
               <Share2 className="w-3 h-3" />
               <span>Share</span>
             </button>
             <button
               type="button"
-              onClick={() => toast.info('Question saved to bookmarks')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:text-primary hover:bg-white text-xs font-medium transition-colors"
+              disabled={isBookmarking}
+              onClick={handleToggleBookmark}
+              className={cn(
+                'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer',
+                isBookmarked
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-semibold hover:bg-emerald-100'
+                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-primary hover:bg-white'
+              )}
             >
-              <Bookmark className="w-3 h-3" />
-              <span>Save</span>
+              <Bookmark className={cn('w-3 h-3', isBookmarked && 'fill-emerald-600 text-emerald-600')} />
+              <span>{isBookmarked ? 'Saved' : 'Save'}</span>
             </button>
+            {isQuestionAuthor && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowEditPostModal(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50/50 text-xs font-medium transition-colors cursor-pointer"
+                >
+                  <Pencil className="w-3 h-3" />
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDeletePostModal(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-rose-600 hover:bg-rose-50 hover:border-rose-200 text-xs font-medium transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>Delete</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -443,13 +643,29 @@ export function QuestionDetail() {
                 {/* Formatted Markdown Body */}
                 <MarkdownRenderer content={question.body} />
 
+                {/* Post Attachments (Code, Image, Video, GIF, Poll, Doc) */}
+                <PostMedia
+                  questionId={question._id}
+                  slug={question.slug}
+                  title={question.title}
+                  mediaType={question.mediaType}
+                  mediaUrl={question.mediaUrl}
+                  codeSnippet={question.codeSnippet}
+                  codeLanguage={question.codeLanguage}
+                  pollOptions={question.pollOptions}
+                  userVotedOption={resolvedUserVotedOption}
+                  onPollUpdated={(pollOptions, userVotedOption) =>
+                    setQuestion((prev) => ({ ...prev, pollOptions, userVotedOption }))
+                  }
+                />
+
                 {/* Tags List */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-2">
                   {question.tags?.map((tag) => (
                     <TagChip
                       key={typeof tag === 'string' ? tag : tag.name || tag}
                       tag={typeof tag === 'string' ? tag : tag.name || tag}
-                      onClick={() => navigate(`/?tag=${typeof tag === 'string' ? tag : tag.name}`)}
+                      onClick={() => navigate(`/?tag=${encodeURIComponent(typeof tag === 'string' ? tag : tag.name)}`)}
                     />
                   ))}
                 </div>
@@ -460,18 +676,49 @@ export function QuestionDetail() {
                     <button
                       type="button"
                       onClick={handleShare}
-                      className="hover:text-primary transition-colors"
+                      className="hover:text-primary transition-colors cursor-pointer"
                     >
                       Share
                     </button>
                     <span>•</span>
                     <button
                       type="button"
-                      onClick={() => toast.info('Post reported to moderators')}
-                      className="hover:text-rose-600 transition-colors"
+                      onClick={() => {
+                        if (!user) {
+                          openAuthModal({ mode: 'login', reason: 'Sign in to report inappropriate content.' });
+                          return;
+                        }
+                        setReportTarget({
+                          targetType: 'Question',
+                          targetId: question._id,
+                          targetTitle: question.title,
+                        });
+                      }}
+                      className="inline-flex items-center gap-1 hover:text-rose-600 transition-colors cursor-pointer"
                     >
-                      Flag
+                      <Flag className="w-3 h-3" />
+                      <span>Report</span>
                     </button>
+                    {isQuestionAuthor && (
+                      <>
+                        <span>•</span>
+                        <button
+                          type="button"
+                          onClick={() => setShowEditPostModal(true)}
+                          className="hover:text-indigo-600 transition-colors cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <span>•</span>
+                        <button
+                          type="button"
+                          onClick={() => setShowDeletePostModal(true)}
+                          className="hover:text-rose-600 transition-colors cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
                   </div>
 
                   {/* Author Card */}
@@ -508,22 +755,38 @@ export function QuestionDetail() {
 
                 {/* Question Comments Section */}
                 <div className="pt-3 border-t border-slate-100 space-y-2">
-                  {comments.map((comment) => (
-                    <div
-                      key={comment._id}
-                      className="flex items-start gap-2 py-1.5 text-xs text-slate-600 border-b border-slate-100/60 last:border-b-0"
-                    >
-                      <p className="flex-1 leading-snug">
-                        {comment.body}
-                        <span className="ml-1.5 text-primary font-medium">
-                          — {comment.authorId?.name || 'User'}
-                        </span>
-                        <span className="ml-1 text-slate-400">
-                          {formatRelativeTime(comment.createdAt)}
-                        </span>
-                      </p>
-                    </div>
-                  ))}
+                  {comments.map((comment) => {
+                    const isCommentOwner =
+                      user &&
+                      String(user._id) === String(comment.authorId?._id || comment.authorId);
+                    const cleanBody = comment.body?.replace(/^@\[reply:[a-f0-9]+\]\s*/i, '');
+                    return (
+                      <div
+                        key={comment._id}
+                        className="flex items-start gap-2 py-1.5 text-xs text-slate-600 border-b border-slate-100/60 last:border-b-0 group"
+                      >
+                        <p className="flex-1 leading-snug">
+                          {cleanBody}
+                          <span className="ml-1.5 text-primary font-medium">
+                            — {comment.authorId?.name || 'User'}
+                          </span>
+                          <span className="ml-1 text-slate-400">
+                            {formatRelativeTime(comment.createdAt)}
+                          </span>
+                        </p>
+                        {isCommentOwner && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteComment('Question', question._id, comment._id)}
+                            className="text-slate-300 hover:text-rose-600 transition-colors p-0.5 cursor-pointer"
+                            title="Delete comment"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
 
                   {/* Inline Add Comment Form */}
                   {activeCommentForm === question._id ? (
@@ -623,8 +886,11 @@ export function QuestionDetail() {
             {sortedAnswers.map((answer) => {
               const isAccepted = Boolean(answer.isAccepted);
               const answerAuthor = answer.author || answer.authorId || {};
-              const isAnswerAuthor = Boolean(user && user._id === answerAuthor._id);
+              const isAnswerAuthor = Boolean(
+                user && String(user._id) === String(answerAuthor._id || answerAuthor)
+              );
               const commentsList = answerComments[answer._id] || [];
+              const isEditingThisAnswer = editingAnswerId === answer._id;
 
               return (
                 <article
@@ -725,8 +991,41 @@ export function QuestionDetail() {
                         </div>
                       )}
 
-                      {/* Formatted Answer Body */}
-                      <MarkdownRenderer content={answer.body} />
+                      {/* Formatted Answer Body / Inline Edit Mode */}
+                      {isEditingThisAnswer ? (
+                        <div className="space-y-2.5">
+                          <textarea
+                            rows={5}
+                            value={editingAnswerBody}
+                            onChange={(e) => setEditingAnswerBody(e.target.value)}
+                            className="w-full p-3 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-primary font-mono leading-relaxed"
+                          />
+                          <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              className="h-7 text-xs"
+                              isLoading={savingAnswer}
+                              onClick={() => handleSaveAnswerEdit(answer._id)}
+                            >
+                              Save Answer
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 text-xs"
+                              onClick={() => {
+                                setEditingAnswerId(null);
+                                setEditingAnswerBody('');
+                              }}
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <MarkdownRenderer content={answer.body} />
+                      )}
 
                       {/* Answer Footer & Author Card */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-100">
@@ -734,10 +1033,47 @@ export function QuestionDetail() {
                           <button
                             type="button"
                             onClick={handleShare}
-                            className="hover:text-primary transition-colors"
+                            className="hover:text-primary transition-colors cursor-pointer"
                           >
                             Share
                           </button>
+                          <span>•</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReportTarget({
+                                targetType: 'Answer',
+                                targetId: answer._id,
+                                targetTitle: `Answer by ${answerAuthor.name || 'User'}`,
+                              })
+                            }
+                            className="hover:text-rose-600 transition-colors cursor-pointer"
+                          >
+                            Flag
+                          </button>
+                          {isAnswerAuthor && !isEditingThisAnswer && (
+                            <>
+                              <span>•</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingAnswerId(answer._id);
+                                  setEditingAnswerBody(answer.body || '');
+                                }}
+                                className="hover:text-indigo-600 transition-colors cursor-pointer"
+                              >
+                                Edit
+                              </button>
+                              <span>•</span>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteAnswerTargetId(answer._id)}
+                                className="hover:text-rose-600 transition-colors cursor-pointer"
+                              >
+                                Delete
+                              </button>
+                            </>
+                          )}
                         </div>
 
                         {/* Author Pill */}
@@ -774,22 +1110,37 @@ export function QuestionDetail() {
 
                       {/* Answer Comments Section */}
                       <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                        {commentsList.map((c) => (
-                          <div
-                            key={c._id}
-                            className="flex items-start gap-2 py-1 text-xs text-slate-600 border-b border-slate-100/50 last:border-b-0"
-                          >
-                            <p className="flex-1 leading-snug">
-                              {c.body}
-                              <span className="ml-1.5 text-primary font-medium">
-                                — {c.authorId?.name || 'User'}
-                              </span>
-                              <span className="ml-1 text-slate-400">
-                                {formatRelativeTime(c.createdAt)}
-                              </span>
-                            </p>
-                          </div>
-                        ))}
+                        {commentsList.map((c) => {
+                          const isAnsCommentOwner =
+                            user &&
+                            String(user._id) === String(c.authorId?._id || c.authorId);
+                          return (
+                            <div
+                              key={c._id}
+                              className="flex items-start gap-2 py-1 text-xs text-slate-600 border-b border-slate-100/50 last:border-b-0"
+                            >
+                              <p className="flex-1 leading-snug">
+                                {c.body}
+                                <span className="ml-1.5 text-primary font-medium">
+                                  — {c.authorId?.name || 'User'}
+                                </span>
+                                <span className="ml-1 text-slate-400">
+                                  {formatRelativeTime(c.createdAt)}
+                                </span>
+                              </p>
+                              {isAnsCommentOwner && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteComment('Answer', answer._id, c._id)}
+                                  className="text-slate-300 hover:text-rose-600 transition-colors p-0.5 cursor-pointer"
+                                  title="Delete comment"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
 
                         {/* Inline Add Comment on Answer */}
                         {activeCommentForm === answer._id ? (
@@ -990,6 +1341,43 @@ export function QuestionDetail() {
           </div>
         </aside>
       </div>
+
+      {/* Report Modal */}
+      <ReportModal
+        isOpen={Boolean(reportTarget)}
+        onClose={() => setReportTarget(null)}
+        targetType={reportTarget?.targetType || 'Question'}
+        targetId={reportTarget?.targetId}
+        targetTitle={reportTarget?.targetTitle}
+      />
+
+      {/* Owner Edit Post Modal */}
+      <EditPostModal
+        isOpen={showEditPostModal}
+        onClose={() => setShowEditPostModal(false)}
+        post={question}
+        onUpdated={handlePostUpdated}
+      />
+
+      {/* Owner Delete Post Confirmation */}
+      <ConfirmDeleteModal
+        isOpen={showDeletePostModal}
+        onClose={() => setShowDeletePostModal(false)}
+        onConfirm={handleDeleteQuestion}
+        title="Delete Post"
+        description="Are you sure you want to delete this post? All answers, comments, votes, and bookmarks on it will also be permanently removed."
+        confirmLabel="Delete Post"
+      />
+
+      {/* Owner Delete Answer Confirmation */}
+      <ConfirmDeleteModal
+        isOpen={Boolean(deleteAnswerTargetId)}
+        onClose={() => setDeleteAnswerTargetId(null)}
+        onConfirm={handleDeleteAnswer}
+        title="Delete Answer"
+        description="Are you sure you want to delete your answer? Any votes, comments, and acceptance reputation for it will be removed."
+        confirmLabel="Delete Answer"
+      />
     </div>
   );
 }

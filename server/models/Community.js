@@ -29,7 +29,7 @@ const communitySchema = new mongoose.Schema(
     ],
     type: {
       type: String,
-      enum: ['public', 'restricted', 'private'],
+      enum: ['public'],
       default: 'public',
     },
     isMature: {

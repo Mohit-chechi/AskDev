@@ -98,6 +98,8 @@ export default {
       boxShadow: {
         "2xs": "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
         xs: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+        card: "0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05)",
+        "card-hover": "0 4px 12px 0 rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05)",
         feed: "0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px -6px rgba(99, 102, 241, 0.07)",
         "feed-hover": "0 4px 12px rgba(0, 0, 0, 0.05), 0 16px 32px -8px rgba(99, 102, 241, 0.15)",
         glow: "0 2px 4px rgba(79, 70, 229, 0.2), 0 6px 20px -2px rgba(124, 58, 237, 0.35)",

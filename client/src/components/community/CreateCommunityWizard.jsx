@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   X,
   Globe,
-  Eye,
-  Lock,
   ArrowRight,
   ArrowLeft,
   Check,
@@ -132,7 +130,7 @@ export function CreateCommunityWizard({ isOpen, onClose, onCreated }) {
 
   // Form State
   const [selectedTopics, setSelectedTopics] = useState([]);
-  const [communityType, setCommunityType] = useState('public'); // 'public' | 'restricted' | 'private'
+  const [communityType, setCommunityType] = useState('public'); // Only public communities supported
   const [isMature, setIsMature] = useState(false);
   const [communityName, setCommunityName] = useState('');
   const [description, setDescription] = useState('');
@@ -314,15 +312,12 @@ export function CreateCommunityWizard({ isOpen, onClose, onCreated }) {
                 What kind of community is this?
               </h2>
               <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
-                Decide who can view and contribute in your community. Only public communities show up in
-                search. <strong className="text-slate-300">Important:</strong> Once set, you will need to
-                submit a request to change your community type.
+                All communities in this release are <strong className="text-slate-200">Public</strong> so anyone can browse, join, and participate openly.
               </p>
             </div>
 
-            {/* Privacy Radio List */}
+            {/* Public Community Option */}
             <div className="flex flex-col gap-2.5">
-              {/* Public */}
               <div
                 onClick={() => setCommunityType('public')}
                 className={cn(
@@ -333,11 +328,11 @@ export function CreateCommunityWizard({ isOpen, onClose, onCreated }) {
                 )}
               >
                 <div className="flex items-center gap-3.5">
-                  <Globe className="w-5 h-5 text-slate-300 shrink-0" />
+                  <Globe className="w-5 h-5 text-emerald-400 shrink-0" />
                   <div>
                     <h4 className="font-semibold text-sm text-white leading-tight">Public</h4>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      Anyone can view, post, and comment to this community
+                      Anyone can view, join, post, and comment in this community
                     </p>
                   </div>
                 </div>
@@ -348,64 +343,6 @@ export function CreateCommunityWizard({ isOpen, onClose, onCreated }) {
                   )}
                 >
                   {communityType === 'public' && <div className="w-2.5 h-2.5 rounded-full bg-white" />}
-                </div>
-              </div>
-
-              {/* Restricted */}
-              <div
-                onClick={() => setCommunityType('restricted')}
-                className={cn(
-                  'flex items-center justify-between p-3.5 rounded-xl border transition-all cursor-pointer',
-                  communityType === 'restricted'
-                    ? 'bg-white/10 border-white/30'
-                    : 'bg-white/5 border-white/10 hover:bg-white/8'
-                )}
-              >
-                <div className="flex items-center gap-3.5">
-                  <Eye className="w-5 h-5 text-slate-300 shrink-0" />
-                  <div>
-                    <h4 className="font-semibold text-sm text-white leading-tight">Restricted</h4>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Anyone can view, but only approved users can contribute
-                    </p>
-                  </div>
-                </div>
-                <div
-                  className={cn(
-                    'w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0',
-                    communityType === 'restricted' ? 'border-white' : 'border-slate-500'
-                  )}
-                >
-                  {communityType === 'restricted' && <div className="w-2.5 h-2.5 rounded-full bg-white" />}
-                </div>
-              </div>
-
-              {/* Private */}
-              <div
-                onClick={() => setCommunityType('private')}
-                className={cn(
-                  'flex items-center justify-between p-3.5 rounded-xl border transition-all cursor-pointer',
-                  communityType === 'private'
-                    ? 'bg-white/10 border-white/30'
-                    : 'bg-white/5 border-white/10 hover:bg-white/8'
-                )}
-              >
-                <div className="flex items-center gap-3.5">
-                  <Lock className="w-5 h-5 text-slate-300 shrink-0" />
-                  <div>
-                    <h4 className="font-semibold text-sm text-white leading-tight">Private</h4>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Only approved users can view and contribute
-                    </p>
-                  </div>
-                </div>
-                <div
-                  className={cn(
-                    'w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0',
-                    communityType === 'private' ? 'border-white' : 'border-slate-500'
-                  )}
-                >
-                  {communityType === 'private' && <div className="w-2.5 h-2.5 rounded-full bg-white" />}
                 </div>
               </div>
 

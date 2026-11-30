@@ -8,13 +8,15 @@ import Notification from '../models/Notification.js';
 import Community from '../models/Community.js';
 import Bookmark from '../models/Bookmark.js';
 import Follow from '../models/Follow.js';
+import Repost from '../models/Repost.js';
 import { generateUniqueSlug } from '../utils/slug.js';
 import { mutationLimiter } from '../middleware/rateLimiter.js';
+import { optionalAuth, requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // GET /api/questions - List, search, filter by feed/postType/mediaType/tag, and sort
-router.get('/', async (req, res) => {
+router.get('/', optionalAuth, async (req, res) => {
   try {
     const {
       search,
@@ -22,6 +24,8 @@ router.get('/', async (req, res) => {
       postType,
       mediaType,
       community,
+      author,
+      bookmarked,
       feed = 'all',
       sort = 'latest',
       cursor,
@@ -39,7 +43,7 @@ router.get('/', async (req, res) => {
     }
 
     // 2. PostType filtering
-    if (postType && ['question', 'showdev', 'devtea', 'discussion', 'news'].includes(postType)) {
+    if (postType && ['question', 'showdev', 'devtea', 'discussion', 'news', 'poll', 'code', 'media'].includes(postType)) {
       query.postType = postType;
     }
 
@@ -63,6 +67,40 @@ router.get('/', async (req, res) => {
       }
     }
 
+    // 4b. Author filtering (by authorId)
+    if (author && author.trim()) {
+      const authorVal = author.trim();
+      if (mongoose.isValidObjectId(authorVal)) {
+        query.authorId = authorVal;
+      }
+    }
+
+    // 4c. Direct Bookmarks filtering (?bookmarked=true)
+    if (bookmarked === 'true') {
+      if (!req.user) {
+        return res.status(401).json({ error: 'Authentication required to view bookmarks' });
+      }
+      const userBookmarks = await Bookmark.find({ userId: req.user._id })
+        .select('questionId')
+        .lean();
+      const bookmarkedIds = userBookmarks.map((b) => b.questionId);
+      if (bookmarkedIds.length === 0) {
+        const limitVal = Math.max(1, Math.min(50, parseInt(limit, 10) || 10));
+        return res.json({
+          questions: [],
+          pagination: {
+            cursor: null,
+            hasMore: false,
+            total: 0,
+            page: Math.max(1, parseInt(page, 10) || 1),
+            limit: limitVal,
+            pages: 1,
+          },
+        });
+      }
+      query._id = { $in: bookmarkedIds };
+    }
+
     // 5. Feed Filtering (feed=following)
     if (feed === 'following' && req.user) {
       const [follows, communities] = await Promise.all([
@@ -70,7 +108,9 @@ router.get('/', async (req, res) => {
         Community.find({ members: req.user._id }).select('_id').lean(),
       ]);
 
-      const followedUserIds = follows.map((f) => f.followeeId);
+      const followedUserIds = follows
+        .map((f) => f.followeeId)
+        .filter((id) => id.toString() !== req.user._id.toString());
       const joinedCommunityIds = communities.map((c) => c._id);
 
       const feedOrConditions = [];
@@ -78,11 +118,15 @@ router.get('/', async (req, res) => {
         feedOrConditions.push({ authorId: { $in: followedUserIds } });
       }
       if (joinedCommunityIds.length > 0) {
-        feedOrConditions.push({ communityId: { $in: joinedCommunityIds } });
+        feedOrConditions.push({
+          communityId: { $in: joinedCommunityIds },
+          authorId: { $ne: req.user._id },
+        });
       }
 
       if (feedOrConditions.length > 0) {
         query.$or = feedOrConditions;
+        query.authorId = { $ne: req.user._id };
       } else {
         // Following nobody and joined no communities
         query._id = new mongoose.Types.ObjectId();
@@ -165,27 +209,67 @@ router.get('/', async (req, res) => {
       }
     }
 
-    // 9. Enrich with isBookmarked and myVote if user is authenticated
+    // 9. Enrich with isBookmarked, myVote, isReposted, repostCount, and isAuthorFollowed
     let enrichedQuestions = questions;
-    if (req.user && questions.length > 0) {
+    if (questions.length > 0) {
       const questionIds = questions.map((q) => q._id);
-      const [bookmarks, userVotes] = await Promise.all([
-        Bookmark.find({ userId: req.user._id, questionId: { $in: questionIds } })
-          .select('questionId')
-          .lean(),
-        Vote.find({ userId: req.user._id, targetType: 'Question', targetId: { $in: questionIds } })
-          .select('targetId value')
-          .lean(),
+
+      const repostCounts = await Repost.aggregate([
+        { $match: { questionId: { $in: questionIds } } },
+        { $group: { _id: '$questionId', count: { $sum: 1 } } },
       ]);
+      const repostCountMap = new Map(repostCounts.map((r) => [r._id.toString(), r.count]));
 
-      const bookmarkSet = new Set(bookmarks.map((b) => b.questionId.toString()));
-      const voteMap = new Map(userVotes.map((v) => [v.targetId.toString(), v.value]));
+      let bookmarkSet = new Set();
+      let voteMap = new Map();
+      let repostSet = new Set();
+      let followedUserSet = new Set();
 
-      enrichedQuestions = questions.map((q) => ({
-        ...q,
-        isBookmarked: bookmarkSet.has(q._id.toString()),
-        myVote: voteMap.get(q._id.toString()) || 0,
-      }));
+      if (req.user) {
+        const [bookmarks, userVotes, userReposts, userFollows] = await Promise.all([
+          Bookmark.find({ userId: req.user._id, questionId: { $in: questionIds } })
+            .select('questionId')
+            .lean(),
+          Vote.find({ userId: req.user._id, targetType: 'Question', targetId: { $in: questionIds } })
+            .select('targetId value')
+            .lean(),
+          Repost.find({ userId: req.user._id, questionId: { $in: questionIds } })
+            .select('questionId')
+            .lean(),
+          Follow.find({ followerId: req.user._id })
+            .select('followeeId')
+            .lean(),
+        ]);
+
+        bookmarkSet = new Set(bookmarks.map((b) => b.questionId.toString()));
+        voteMap = new Map(userVotes.map((v) => [v.targetId.toString(), v.value]));
+        repostSet = new Set(userReposts.map((r) => r.questionId.toString()));
+        followedUserSet = new Set(userFollows.map((f) => f.followeeId.toString()));
+      }
+
+      enrichedQuestions = questions.map((q) => {
+        let userVotedOption = null;
+        if (q.votedBy && Array.isArray(q.votedBy) && req.user) {
+          const match = q.votedBy.find(
+            (v) => (v.userId?._id || v.userId)?.toString() === req.user._id.toString()
+          );
+          if (match) userVotedOption = match.optionIndex;
+        }
+
+        const authorObjId = q.authorId?._id
+          ? q.authorId._id.toString()
+          : (q.authorId ? q.authorId.toString() : null);
+
+        return {
+          ...q,
+          isBookmarked: bookmarkSet.has(q._id.toString()),
+          myVote: voteMap.get(q._id.toString()) || 0,
+          isReposted: repostSet.has(q._id.toString()),
+          repostCount: repostCountMap.get(q._id.toString()) || 0,
+          isAuthorFollowed: authorObjId ? followedUserSet.has(authorObjId) : false,
+          userVotedOption,
+        };
+      });
     }
 
     res.json({
@@ -206,7 +290,7 @@ router.get('/', async (req, res) => {
 });
 
 // POST /api/questions - Create new question or post
-router.post('/', mutationLimiter, async (req, res) => {
+router.post('/', requireAuth, mutationLimiter, async (req, res) => {
   try {
     const {
       title,
@@ -221,11 +305,17 @@ router.post('/', mutationLimiter, async (req, res) => {
       communityId = null,
     } = req.body;
 
-    if (!title || title.trim().length < 5 || title.trim().length > 150) {
-      return res.status(400).json({ error: 'Title must be between 5 and 150 characters' });
+    if (!body || !body.trim()) {
+      return res.status(400).json({ error: 'Body is required' });
     }
-    if (!body || body.trim().length < 10) {
-      return res.status(400).json({ error: 'Body must be at least 10 characters' });
+
+    let finalTitle = (title && typeof title === 'string' && title.trim()) ? title.trim() : '';
+    if (!finalTitle) {
+      const firstLine = body.trim().split('\n')[0].replace(/[#*`_]/g, '').trim();
+      finalTitle = firstLine.slice(0, 100) || 'Community Thread';
+    }
+    if (finalTitle.length > 150) {
+      finalTitle = finalTitle.slice(0, 150);
     }
 
     let parsedTags = [];
@@ -237,7 +327,7 @@ router.post('/', mutationLimiter, async (req, res) => {
     parsedTags = [...new Set(parsedTags)].slice(0, 5);
 
     // Validate enum fields
-    const validPostTypes = ['question', 'showdev', 'devtea', 'discussion', 'news'];
+    const validPostTypes = ['question', 'showdev', 'devtea', 'discussion', 'news', 'poll', 'code', 'media'];
     const validMediaTypes = ['none', 'image', 'video', 'gif', 'code', 'poll', 'doc'];
 
     const sanitizedPostType = validPostTypes.includes(postType) ? postType : 'question';
@@ -258,7 +348,7 @@ router.post('/', mutationLimiter, async (req, res) => {
 
     // Format pollOptions
     let formattedPollOptions = [];
-    if (sanitizedMediaType === 'poll' && Array.isArray(pollOptions)) {
+    if ((sanitizedMediaType === 'poll' || sanitizedPostType === 'poll') && Array.isArray(pollOptions)) {
       formattedPollOptions = pollOptions
         .filter((opt) => opt && (typeof opt === 'string' || opt.text))
         .map((opt) => ({
@@ -268,11 +358,11 @@ router.post('/', mutationLimiter, async (req, res) => {
         .filter((opt) => opt.text.length > 0);
     }
 
-    const slug = await generateUniqueSlug(title);
+    const slug = await generateUniqueSlug(finalTitle);
 
     const question = await Question.create({
       authorId: req.user._id,
-      title: title.trim(),
+      title: finalTitle,
       slug,
       body: body.trim(),
       tags: parsedTags,
@@ -302,7 +392,7 @@ router.post('/', mutationLimiter, async (req, res) => {
 });
 
 // POST /api/questions/:id/bookmark - Bookmark question
-router.post('/:id/bookmark', async (req, res) => {
+router.post('/:id/bookmark', requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const question = await Question.findById(id);
@@ -328,7 +418,7 @@ router.post('/:id/bookmark', async (req, res) => {
 });
 
 // DELETE /api/questions/:id/bookmark - Remove bookmark
-router.delete('/:id/bookmark', async (req, res) => {
+router.delete('/:id/bookmark', requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
     await Bookmark.deleteOne({ userId: req.user._id, questionId: id });
@@ -343,15 +433,141 @@ router.delete('/:id/bookmark', async (req, res) => {
   }
 });
 
+// POST /api/questions/:id/repost - Repost question (409 if exists)
+router.post('/:id/repost', requireAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ error: 'Invalid question ID' });
+    }
+
+    const question = await Question.findById(id);
+    if (!question) {
+      return res.status(404).json({ error: 'Question not found' });
+    }
+
+    const existing = await Repost.findOne({ userId: req.user._id, questionId: question._id });
+    if (existing) {
+      return res.status(409).json({ error: 'Already reposted' });
+    }
+
+    try {
+      await Repost.create({
+        userId: req.user._id,
+        questionId: question._id,
+      });
+    } catch (createErr) {
+      if (createErr.code === 11000) {
+        return res.status(409).json({ error: 'Already reposted' });
+      }
+      throw createErr;
+    }
+
+    const repostCount = await Repost.countDocuments({ questionId: question._id });
+
+    res.status(201).json({
+      message: 'Reposted successfully',
+      isReposted: true,
+      repostCount,
+    });
+  } catch (error) {
+    console.error('[Questions POST /:id/repost] Error:', error);
+    res.status(500).json({ error: 'Failed to repost question' });
+  }
+});
+
+// DELETE /api/questions/:id/repost - Remove repost
+router.delete('/:id/repost', requireAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ error: 'Invalid question ID' });
+    }
+
+    await Repost.deleteOne({ userId: req.user._id, questionId: id });
+    const repostCount = await Repost.countDocuments({ questionId: id });
+
+    res.json({
+      message: 'Repost removed successfully',
+      isReposted: false,
+      repostCount,
+    });
+  } catch (error) {
+    console.error('[Questions DELETE /:id/repost] Error:', error);
+    res.status(500).json({ error: 'Failed to remove repost' });
+  }
+});
+
+// PATCH /api/questions/:id/poll - Cast vote on poll
+router.patch('/:id/poll', requireAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { optionIndex } = req.body;
+
+    if (optionIndex === undefined || typeof optionIndex !== 'number' || optionIndex < 0) {
+      return res.status(400).json({ error: 'Valid optionIndex is required' });
+    }
+
+    const question = await Question.findById(id);
+    if (!question) {
+      return res.status(404).json({ error: 'Question not found' });
+    }
+
+    if (question.mediaType !== 'poll' || !question.pollOptions || question.pollOptions.length === 0) {
+      return res.status(400).json({ error: 'Question is not a poll or has no options' });
+    }
+
+    if (optionIndex >= question.pollOptions.length) {
+      return res.status(400).json({ error: 'Option index out of range' });
+    }
+
+    // Check if user already voted (One vote per user per poll)
+    const existingVote = question.votedBy?.find(
+      (v) => (v.userId?._id || v.userId)?.toString() === req.user._id.toString()
+    );
+
+    if (existingVote) {
+      return res.status(409).json({
+        error: 'You have already voted on this poll',
+        userVotedOption: existingVote.optionIndex,
+        pollOptions: question.pollOptions,
+      });
+    }
+
+    // Increment option votes and record voter
+    question.pollOptions[optionIndex].votes = (question.pollOptions[optionIndex].votes || 0) + 1;
+    if (!question.votedBy) question.votedBy = [];
+    question.votedBy.push({ userId: req.user._id, optionIndex });
+
+    await question.save();
+
+    res.json({
+      message: 'Vote recorded successfully',
+      pollOptions: question.pollOptions,
+      userVotedOption: optionIndex,
+    });
+  } catch (error) {
+    console.error('[Questions PATCH /:id/poll] Error:', error);
+    res.status(500).json({ error: 'Failed to record poll vote' });
+  }
+});
+
 // GET /api/questions/:slug - Question detail with answers, comments, and myVote
-router.get('/:slug', async (req, res) => {
+router.get('/:slug', optionalAuth, async (req, res) => {
   try {
     const { slug } = req.params;
 
-    const questionDoc = await Question.findOne({ slug })
+    let questionDoc = await Question.findOne({ slug })
       .populate('authorId', 'name avatarUrl reputation role')
       .populate('communityId', 'name slug baseColor topics')
       .lean();
+
+    if (!questionDoc && mongoose.isValidObjectId(slug)) {
+      questionDoc = await Question.findById(slug)
+        .populate('authorId', 'name avatarUrl reputation role')
+        .populate('communityId', 'name slug baseColor topics')
+        .lean();
+    }
 
     if (!questionDoc) {
       return res.status(404).json({ error: 'Question not found' });
@@ -361,26 +577,41 @@ router.get('/:slug', async (req, res) => {
     await Question.updateOne({ _id: questionDoc._id }, { $inc: { viewCount: 1 } });
     questionDoc.viewCount += 1;
 
-    // Fetch user's vote and bookmark on this question
+    // Fetch user's vote, bookmark, repost, and follow status on this question
     let qVoteVal = 0;
     let isBookmarked = false;
-    if (req.user) {
-      const [qVote, bookmarkDoc] = await Promise.all([
-        Vote.findOne({
-          userId: req.user._id,
-          targetType: 'Question',
-          targetId: questionDoc._id,
-        }).lean(),
-        Bookmark.findOne({
-          userId: req.user._id,
-          questionId: questionDoc._id,
-        }).lean(),
-      ]);
-      qVoteVal = qVote ? qVote.value : 0;
-      isBookmarked = Boolean(bookmarkDoc);
-    }
+    let isReposted = false;
+    let isAuthorFollowed = false;
+
+    const [repostCount, bookmarkDoc, qVote, repostDoc, followDoc] = await Promise.all([
+      Repost.countDocuments({ questionId: questionDoc._id }),
+      req.user
+        ? Bookmark.findOne({ userId: req.user._id, questionId: questionDoc._id }).lean()
+        : null,
+      req.user
+        ? Vote.findOne({ userId: req.user._id, targetType: 'Question', targetId: questionDoc._id }).lean()
+        : null,
+      req.user
+        ? Repost.findOne({ userId: req.user._id, questionId: questionDoc._id }).lean()
+        : null,
+      req.user && questionDoc.authorId
+        ? Follow.findOne({
+            followerId: req.user._id,
+            followeeId: questionDoc.authorId._id || questionDoc.authorId,
+          }).lean()
+        : null,
+    ]);
+
+    qVoteVal = qVote ? qVote.value : 0;
+    isBookmarked = Boolean(bookmarkDoc);
+    isReposted = Boolean(repostDoc);
+    isAuthorFollowed = Boolean(followDoc);
+
     questionDoc.myVote = qVoteVal;
     questionDoc.isBookmarked = isBookmarked;
+    questionDoc.isReposted = isReposted;
+    questionDoc.repostCount = repostCount;
+    questionDoc.isAuthorFollowed = isAuthorFollowed;
 
     // Fetch question comments
     const questionComments = await Comment.find({
@@ -447,7 +678,7 @@ router.get('/:slug', async (req, res) => {
 });
 
 // PUT /api/questions/:id - Edit own question
-router.put('/:id', mutationLimiter, async (req, res) => {
+router.put('/:id', requireAuth, mutationLimiter, async (req, res) => {
   try {
     const { id } = req.params;
     const {
@@ -519,7 +750,7 @@ router.put('/:id', mutationLimiter, async (req, res) => {
 });
 
 // DELETE /api/questions/:id - Delete own question with full cascading cleanup
-router.delete('/:id', mutationLimiter, async (req, res) => {
+router.delete('/:id', requireAuth, mutationLimiter, async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -545,6 +776,8 @@ router.delete('/:id', mutationLimiter, async (req, res) => {
       Comment.deleteMany({ targetType: 'Answer', targetId: { $in: answerIds } }),
       // Delete bookmarks for question
       Bookmark.deleteMany({ questionId: question._id }),
+      // Delete reposts for question
+      Repost.deleteMany({ questionId: question._id }),
       // Delete child answers
       Answer.deleteMany({ questionId: question._id }),
       // Delete notifications referencing question or child answers

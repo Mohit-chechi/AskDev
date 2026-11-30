@@ -1,33 +1,48 @@
 import React, { useState } from 'react';
 import { Bell, CheckCheck, ExternalLink } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
-import { formatRelativeTime } from '@/lib/utils';
-import { cn } from '@/lib/utils';
+import { useAuthModalStore } from '@/store/useAuthModalStore';
+import { formatRelativeTime, cn } from '@/lib/utils';
+import { toast } from '@/components/ui/Toaster';
 
 export function NotificationBell({ className }) {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
-  const { notifications, unreadCount, markAsRead, markAllAsRead } = useAuthStore();
+  const { openAuthModal } = useAuthModalStore();
+  const {
+    user,
+    notifications,
+    unreadCount,
+    markNotificationRead,
+    markAllNotificationsRead,
+  } = useAuthStore();
 
   return (
     <div className={cn('relative', className)}>
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          if (!user) {
+            openAuthModal({ mode: 'login', reason: 'Sign in to view your notifications.' });
+            return;
+          }
+          setIsOpen(!isOpen);
+        }}
         aria-label="Notifications"
         className="relative p-2.5 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Bell className="w-5 h-5 stroke-[1.8]" />
-        {unreadCount > 0 ? (
+        {user && unreadCount > 0 ? (
           <span
             data-testid="unread-badge"
             className="absolute top-1.5 right-1.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-500 text-[10px] font-mono font-bold text-white shadow-xs animate-in zoom-in-75 duration-150"
           >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
-        ) : (
+        ) : user ? (
           <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white" />
-        )}
+        ) : null}
       </button>
 
       {isOpen && (
@@ -52,7 +67,7 @@ export function NotificationBell({ className }) {
               {unreadCount > 0 && (
                 <button
                   type="button"
-                  onClick={() => markAllAsRead()}
+                  onClick={() => markAllNotificationsRead()}
                   className="flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary-hover transition-colors cursor-pointer"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
@@ -71,11 +86,18 @@ export function NotificationBell({ className }) {
                   <div
                     key={notif._id}
                     onClick={() => {
-                      if (!notif.read) markAsRead(notif._id);
+                      if (!notif.isRead) markNotificationRead(notif._id);
+                      const target = notif.refSlug || notif.refId;
+                      if (target) {
+                        setIsOpen(false);
+                        navigate(`/questions/${target}`);
+                      } else if (notif.refId) {
+                        toast.info('Original post not found');
+                      }
                     }}
                     className={cn(
                       'p-3.5 text-xs transition-colors hover:bg-slate-50 flex items-start gap-3 cursor-pointer',
-                      !notif.read && 'bg-indigo-50/40 font-medium'
+                      !notif.isRead && 'bg-indigo-50/40 font-medium'
                     )}
                   >
                     <div className="w-2 h-2 rounded-full mt-1.5 shrink-0 bg-indigo-500 opacity-90" />

@@ -1,75 +1,150 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
-  Sparkles,
   Zap,
-  MapPin,
   Calendar,
-  Clock,
-  Award,
-  Medal,
-  Star,
-  MessageSquare,
-  HelpCircle,
-  Users,
-  TrendingUp,
-  Edit,
   Share2,
-  Check,
+  Users,
+  FileText,
+  Star,
   CheckCircle2,
-  ThumbsUp,
-  ArrowRight,
-  Flame,
-  History,
-  Tag as TagIcon,
+  UserPlus,
+  UserMinus,
+  MessageSquare,
+  Sparkles,
+  ArrowLeft,
+  Loader2,
+  LogIn,
+  LogOut,
+  UserPlus as UserPlusIcon,
+  Shield,
+  Pencil,
+  X,
+  Sun,
+  Moon,
+  Palette,
 } from 'lucide-react';
 import api from '@/api/axios';
 import { useAuthStore } from '@/store/useAuthStore';
-import { TagChip } from '@/components/ui/TagChip';
-import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
+import { useAuthModalStore } from '@/store/useAuthModalStore';
+import { useLayoutStore } from '@/store/useLayoutStore';
+import { PostCard } from '@/components/feed/PostCard';
+import { AvatarPicker } from '@/components/ui/AvatarPicker';
+import { PRESET_AVATARS } from '@/lib/avatars';
 import { toast } from '@/components/ui/Toaster';
-import { formatRelativeTime, formatMetric, cn } from '@/lib/utils';
+import { formatMetric, cn } from '@/lib/utils';
 
 export function UserProfile() {
   const { id: paramId } = useParams();
-  const { user: currentAuthUser, fetchCurrentUser } = useAuthStore();
+  const navigate = useNavigate();
+  const { user: currentAuthUser, isLoading: authLoading, logout, setUser } = useAuthStore();
+  const { openAuthModal } = useAuthModalStore();
+  const { theme, setTheme, toggleTheme } = useLayoutStore();
 
   const [profileData, setProfileData] = useState(null);
+  const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [followerCount, setFollowerCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
+  const [isFollowSubmitting, setIsFollowSubmitting] = useState(false);
 
-  // Active tab & sub-filter
-  const [activeTab, setActiveTab] = useState('answers'); // 'answers' | 'questions' | 'tags' | 'activity'
-  const [subFilter, setSubFilter] = useState('newest'); // 'newest' | 'highest' | 'accepted'
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editBio, setEditBio] = useState('');
+  const [editAvatar, setEditAvatar] = useState(PRESET_AVATARS[0].url);
+  const [savingProfile, setSavingProfile] = useState(false);
 
-  // Load user profile
-  useEffect(() => {
-    async function load() {
-      setLoading(true);
-      try {
-        await fetchCurrentUser();
-        let targetId = paramId;
+  // Load profile and user posts
+  const loadProfile = useCallback(async () => {
+    if (!paramId && authLoading) return;
 
-        if (!targetId) {
-          const meRes = await api.get('/users/me');
-          targetId = meRes.data?.user?._id;
+    setLoading(true);
+    try {
+      let targetId = paramId;
+
+      if (!targetId) {
+        if (currentAuthUser?._id) {
+          targetId = currentAuthUser._id;
+        } else {
+          setProfileData(null);
+          setPosts([]);
+          setLoading(false);
+          return;
         }
-
-        if (targetId) {
-          const profileRes = await api.get(`/users/${targetId}/profile`);
-          setProfileData(profileRes.data);
-        }
-      } catch (err) {
-        console.error('Failed to load profile data:', err);
-      } finally {
-        setLoading(false);
       }
-    }
-    load();
-  }, [paramId, fetchCurrentUser]);
 
-  const user = profileData?.user || currentAuthUser;
-  const questions = profileData?.questions || [];
-  const answers = profileData?.answers || [];
+      const [profileRes, postsRes] = await Promise.all([
+        api.get(`/users/${targetId}/profile`),
+        api.get(`/questions?author=${targetId}&limit=20`),
+      ]);
+
+      const data = profileRes.data;
+      setProfileData(data);
+      setIsFollowing(Boolean(data.isFollowing));
+      setFollowerCount(data.followerCount || 0);
+      setFollowingCount(data.followingCount || 0);
+
+      const fetchedPosts = postsRes.data?.questions || [];
+      setPosts(fetchedPosts);
+    } catch (err) {
+      console.error('Failed to load user profile:', err);
+      toast.error(err.response?.data?.error || 'Failed to load user profile');
+    } finally {
+      setLoading(false);
+    }
+  }, [paramId, currentAuthUser, authLoading]);
+
+  useEffect(() => {
+    setIsEditModalOpen(false);
+    loadProfile();
+  }, [loadProfile]);
+
+  const targetUser = profileData?.user;
+  const currentUserId = currentAuthUser?._id || currentAuthUser?.id;
+  const isSelf = Boolean(
+    targetUser &&
+      currentUserId &&
+      (currentUserId.toString() === (targetUser._id || targetUser.id)?.toString())
+  );
+
+  // Follow / Unfollow handler
+  const handleFollowToggle = async () => {
+    if (!currentAuthUser) {
+      openAuthModal({ mode: 'login', reason: `Sign in to follow ${targetUser?.name || 'developers'}.` });
+      return;
+    }
+    if (!targetUser || isFollowSubmitting) return;
+
+    const nextState = !isFollowing;
+    setIsFollowing(nextState);
+    setFollowerCount((prev) => (nextState ? prev + 1 : Math.max(0, prev - 1)));
+    setIsFollowSubmitting(true);
+
+    try {
+      if (nextState) {
+        const res = await api.post(`/users/${targetUser._id}/follow`);
+        if (res.data?.followerCount !== undefined) {
+          setFollowerCount(res.data.followerCount);
+        }
+        toast.success(`Following ${targetUser.name}`);
+      } else {
+        const res = await api.delete(`/users/${targetUser._id}/follow`);
+        if (res.data?.followerCount !== undefined) {
+          setFollowerCount(res.data.followerCount);
+        }
+        toast.success(`Unfollowed ${targetUser.name}`);
+      }
+    } catch (err) {
+      // Revert optimistic state on failure
+      setIsFollowing(!nextState);
+      setFollowerCount((prev) => (nextState ? Math.max(0, prev - 1) : prev + 1));
+      const msg = err.response?.data?.error || 'Failed to update follow state';
+      toast.error(msg);
+    } finally {
+      setIsFollowSubmitting(false);
+    }
+  };
 
   // Share profile link
   const handleShare = () => {
@@ -79,710 +154,583 @@ export function UserProfile() {
     }
   };
 
-  // Derive unique tags from user's questions and answers
-  const userTags = useMemo(() => {
-    const map = {};
-    questions.forEach((q) => {
-      (q.tags || []).forEach((t) => {
-        map[t] = (map[t] || 0) + 1;
-      });
-    });
-    return Object.entries(map).map(([tag, count]) => ({ tag, count }));
-  }, [questions]);
+  const authorInitials = targetUser?.name
+    ? targetUser.name
+        .split(' ')
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase()
+    : 'U';
 
-  // Filtered answers
-  const filteredAnswers = useMemo(() => {
-    let list = [...answers];
-    if (subFilter === 'accepted') {
-      list = list.filter((a) => a.isAccepted);
-    } else if (subFilter === 'highest') {
-      list.sort((a, b) => (b.voteScore || 0) - (a.voteScore || 0));
-    } else {
-      list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    }
-    return list;
-  }, [answers, subFilter]);
+  const authorHandle = targetUser?.name
+    ? `@${targetUser.name.toLowerCase().replace(/\s+/g, '_')}`
+    : '@developer';
 
-  // Filtered questions
-  const filteredQuestions = useMemo(() => {
-    let list = [...questions];
-    if (subFilter === 'highest') {
-      list.sort((a, b) => (b.voteScore || 0) - (a.voteScore || 0));
-    } else {
-      list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    }
-    return list;
-  }, [questions, subFilter]);
+  const joinedDateStr = targetUser?.createdAt
+    ? new Date(targetUser.createdAt).toLocaleDateString('en-US', {
+        month: 'short',
+        year: 'numeric',
+      })
+    : 'Recently';
 
-  const initials = (user?.name || 'AS')
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  // SKELETON LOADER STATE
+  if (loading) {
+    return (
+      <div className="max-w-3xl w-full mx-auto pb-16 space-y-6">
+        {/* Profile Card Skeleton */}
+        <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-card border border-slate-200/90 animate-pulse space-y-6">
+          <div className="flex flex-col sm:flex-row items-start justify-between gap-5">
+            <div className="flex items-start gap-4">
+              <div className="w-20 h-20 rounded-2xl bg-slate-200 shrink-0" />
+              <div className="space-y-2 pt-1">
+                <div className="w-40 h-6 bg-slate-200 rounded-lg" />
+                <div className="w-24 h-4 bg-slate-100 rounded" />
+                <div className="w-56 h-3.5 bg-slate-100 rounded" />
+              </div>
+            </div>
+            <div className="w-28 h-9 bg-slate-200 rounded-xl" />
+          </div>
 
-  const handleSlug = user?.name
-    ? `@${user.name.toLowerCase().replace(/[^a-z0-9]/g, '')}`
-    : '@aaravcodes';
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
+                <div className="w-12 h-3 bg-slate-200 rounded" />
+                <div className="w-16 h-6 bg-slate-300 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Post List Skeleton */}
+        <div className="space-y-4">
+          <div className="w-32 h-5 bg-slate-200 rounded-lg animate-pulse" />
+          {[1, 2].map((i) => (
+            <div key={i} className="bg-white rounded-2xl p-5 shadow-card border border-slate-200/90 animate-pulse space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-slate-200" />
+                <div className="space-y-1">
+                  <div className="w-28 h-3.5 bg-slate-200 rounded" />
+                  <div className="w-16 h-2.5 bg-slate-100 rounded" />
+                </div>
+              </div>
+              <div className="w-3/4 h-5 bg-slate-200 rounded" />
+              <div className="w-full h-12 bg-slate-100 rounded-xl" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!paramId && !authLoading && !currentAuthUser) {
+    return (
+      <div className="max-w-lg mx-auto py-14 px-4 text-center">
+        <div className="bg-white rounded-2xl p-8 border border-slate-200/90 shadow-card space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+            <LogIn className="w-6 h-6" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900">Sign in to view your profile</h2>
+          <p className="text-xs sm:text-sm text-slate-500">
+            Log in or create an account to manage your posts, saved bookmarks, and community memberships.
+          </p>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => openAuthModal({ mode: 'login', reason: 'Sign in to view and manage your profile.' })}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Sign In</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openAuthModal({ mode: 'register', reason: 'Create your account and pick an avatar.' })}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition cursor-pointer"
+            >
+              <UserPlusIcon className="w-3.5 h-3.5" />
+              <span>Create Account</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!targetUser) {
+    return (
+      <div className="max-w-xl mx-auto py-16 text-center space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+          <Users className="w-7 h-7" />
+        </div>
+        <h2 className="text-xl font-bold text-slate-900">User Not Found</h2>
+        <p className="text-sm text-slate-500">
+          The requested profile does not exist or may have been deleted.
+        </p>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Feed</span>
+        </Link>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-[1240px] w-full mx-auto pb-16 space-y-6">
-      {/* 1. PROFILE HERO CARD (Stitch Screen 72d749a75ba346ea9a9f61751f4cf9e8) */}
-      <section className="bg-white rounded-2xl p-6 sm:p-7 shadow-2xs border border-slate-200/80 transition-all">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-          {/* Left: Avatar + Details */}
-          <div className="flex flex-col sm:flex-row items-start gap-5">
-            {/* Avatar Container with Online Status */}
+    <div className="max-w-3xl w-full mx-auto pb-16 space-y-6">
+      {/* 1. PROFILE HEADER CARD */}
+      <section className="bg-white rounded-2xl p-6 sm:p-7 shadow-card border border-slate-200/90 relative overflow-hidden">
+        {/* Subtle decorative top border accent */}
+        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500" />
+
+        <div className="flex flex-col sm:flex-row items-start justify-between gap-5">
+          {/* Avatar & Core Info */}
+          <div className="flex items-start gap-4 sm:gap-5 min-w-0">
+            {/* Avatar */}
             <div className="relative shrink-0">
-              {user?.avatarUrl ? (
+              {targetUser.avatarUrl ? (
                 <img
-                  src={user.avatarUrl}
-                  alt={user.name}
-                  className="w-20 h-20 rounded-2xl object-cover ring-2 ring-indigo-100 shadow-xs"
+                  src={targetUser.avatarUrl}
+                  alt={targetUser.name}
+                  className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl object-cover ring-2 ring-emerald-500/20 shadow-md"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
                 />
               ) : (
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 flex items-center justify-center text-white font-display text-2xl font-bold shadow-xs select-none">
-                  {initials}
+                <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl bg-gradient-to-tr from-emerald-700 via-emerald-600 to-teal-500 flex items-center justify-center text-white text-2xl font-bold shadow-md select-none">
+                  {authorInitials}
                 </div>
               )}
-              {/* Online status indicator */}
+              {/* Online indicator */}
               <span
-                className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full ring-2 ring-white"
-                title="Online now"
+                className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full ring-2 ring-white shadow-2xs"
+                title="Online"
               />
             </div>
 
-            {/* User Identity */}
+            {/* Name, Handle & Reputation */}
             <div className="space-y-1.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-display text-2xl sm:text-3xl text-slate-900 tracking-tight font-bold">
-                  {user?.name || 'Aarav Sharma'}
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                  {targetUser.name}
                 </h1>
 
                 {/* Reputation Pill */}
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 text-slate-800 font-mono text-xs font-bold border border-slate-200 shadow-2xs">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-mono text-xs font-bold border border-emerald-200">
                   <Zap className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600" />
-                  <span className="text-indigo-600 font-bold">{formatMetric(user?.reputation ?? 127)}</span>
+                  <span>{formatMetric(targetUser.reputation || 1)}</span>
                 </span>
               </div>
 
-              <div className="font-mono text-xs text-slate-400 font-medium">
-                {handleSlug}
+              <div className="text-xs sm:text-sm text-slate-400 font-mono">
+                {authorHandle}
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-700 font-medium pt-0.5 max-w-xl leading-relaxed">
-                {user?.bio || 'Full-stack developer. Loves MongoDB and clean, high-performance APIs.'}
+              {/* Bio */}
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-lg pt-0.5">
+                {targetUser.bio || 'Full-stack developer building on DevAsk.'}
               </p>
 
-              {/* Metadata Info Row */}
-              <div className="flex flex-wrap items-center gap-y-1.5 gap-x-3 text-slate-500 text-xs font-mono pt-1">
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>Pune, India</span>
-                </span>
-                <span className="text-slate-300">•</span>
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Joined March 2026</span>
-                </span>
-                <span className="text-slate-300">•</span>
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Last active 2 hours ago</span>
-                </span>
+              {/* Join Date */}
+              <div className="flex items-center gap-1.5 text-slate-400 text-xs font-mono pt-1">
+                <Calendar className="w-3.5 h-3.5" />
+                <span>Joined {joinedDateStr}</span>
               </div>
             </div>
           </div>
 
-          {/* Right: Rank Badge & Actions */}
-          <div className="flex flex-row lg:flex-col sm:items-end justify-between lg:justify-start gap-3.5 shrink-0 pt-2 lg:pt-0">
-            {/* Rank Badge */}
-            <div className="px-3.5 py-2 rounded-xl bg-slate-50/90 border border-slate-200/80 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
-                <Medal className="w-4 h-4" />
+          {/* Action Buttons: Follow / Edit / Logout + Share */}
+          <div className="flex items-center gap-2 flex-wrap shrink-0 self-end sm:self-start">
+            {isSelf ? (
+              <>
+                {currentAuthUser?.role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-2xs transition-colors"
+                  >
+                    <Shield className="w-3.5 h-3.5" />
+                    <span>Admin</span>
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = theme === 'dark' ? 'light' : 'dark';
+                    toggleTheme();
+                    toast.success(`Switched to ${next} theme`);
+                  }}
+                  aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 shadow-2xs transition-colors cursor-pointer"
+                >
+                  {theme === 'dark' ? (
+                    <>
+                      <Sun className="w-3.5 h-3.5 text-amber-500" />
+                      <span>Light Theme</span>
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="w-3.5 h-3.5 text-indigo-600" />
+                      <span>Dark Theme</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditName(targetUser.name || '');
+                    setEditBio(targetUser.bio || '');
+                    setEditAvatar(targetUser.avatarUrl || PRESET_AVATARS[0].url);
+                    setIsEditModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 shadow-2xs transition-colors cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Edit Profile</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal({ mode: 'login', reason: 'Sign in with a different AskDev account.' })}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200 shadow-2xs transition-colors cursor-pointer"
+                >
+                  <span>Switch Account</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    toast.success('Signed out');
+                    navigate('/');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Logout</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={handleFollowToggle}
+                disabled={isFollowSubmitting}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all shadow-2xs cursor-pointer',
+                  isFollowing
+                    ? 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-600/10'
+                )}
+              >
+                {isFollowSubmitting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : isFollowing ? (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Following</span>
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Follow</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleShare}
+              title="Share profile URL"
+              className="p-2 rounded-xl bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200/90 shadow-2xs transition-colors cursor-pointer"
+            >
+              <Share2 className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Profile Settings: Appearance Bar for Account Owner */}
+        {isSelf && (
+          <div className="mt-5 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-200/80 flex items-center justify-center shrink-0">
+                <Palette className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs text-slate-800 font-semibold flex items-center gap-1">
-                  Top 4% this month
-                </div>
-                <div className="text-[11px] text-emerald-600 flex items-center gap-0.5 font-medium font-mono">
-                  <TrendingUp className="w-3 h-3" />
-                  <span>+3.2% rank growth</span>
+                <div className="text-xs font-semibold text-slate-900">Profile Settings · Appearance</div>
+                <div className="text-[11px] text-slate-500">
+                  Switch AskDev between clean daylight and obsidian dark mode.
                 </div>
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex items-center gap-2">
+            <div className="inline-flex items-center p-1 rounded-xl bg-white border border-slate-200 shadow-2xs self-start sm:self-auto">
               <button
                 type="button"
-                onClick={() => toast.info('Profile editing is locked in Demo Mode')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200 shadow-2xs transition-colors"
+                onClick={() => {
+                  if (theme !== 'light') {
+                    setTheme('light');
+                    toast.success('Light theme enabled');
+                  }
+                }}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer',
+                  theme === 'light'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                )}
               >
-                <Edit className="w-3.5 h-3.5 text-slate-500" />
-                <span>Edit Profile</span>
+                <Sun className="w-3.5 h-3.5" />
+                <span>Light</span>
               </button>
-
               <button
                 type="button"
-                onClick={handleShare}
-                title="Share profile link"
-                className="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-200 flex items-center justify-center shadow-2xs transition-colors"
+                onClick={() => {
+                  if (theme !== 'dark') {
+                    setTheme('dark');
+                    toast.success('Dark theme enabled');
+                  }
+                }}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer',
+                  theme === 'dark'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                )}
               >
-                <Share2 className="w-3.5 h-3.5" />
+                <Moon className="w-3.5 h-3.5" />
+                <span>Dark</span>
               </button>
             </div>
           </div>
-        </div>
-      </section>
+        )}
 
-      {/* 2. STATS ROW (4 Metric Cards from Stitch) */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {/* Reputation */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider font-semibold">Reputation</span>
-            <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+        {/* 2. STATS ROW (Post count, Followers, Following, Reputation) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 mt-6 border-t border-slate-100">
+          {/* Post Count */}
+          <div className="p-3 sm:p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70">
+            <div className="flex items-center justify-between text-slate-400 mb-1">
+              <span className="text-[11px] font-mono uppercase tracking-wider font-semibold">Posts</span>
+              <FileText className="w-3.5 h-3.5 text-slate-400" />
+            </div>
+            <div className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+              {profileData?.postCount ?? posts.length}
+            </div>
+            <div className="text-[11px] text-slate-400 font-mono mt-0.5">Published threads</div>
           </div>
-          <div className="font-display text-xl sm:text-2xl font-bold text-indigo-600 tracking-tight">
-            {formatMetric(user?.reputation ?? 127)}
-          </div>
-          <div className="text-xs text-emerald-600 font-mono mt-1 flex items-center gap-1 font-semibold">
-            <TrendingUp className="w-3 h-3" />
-            <span>+142 this week</span>
-          </div>
-        </div>
 
-        {/* Answers */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider font-semibold">Answers</span>
-            <MessageSquare className="w-4 h-4 text-emerald-600" />
+          {/* Follower Count */}
+          <div className="p-3 sm:p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70">
+            <div className="flex items-center justify-between text-slate-400 mb-1">
+              <span className="text-[11px] font-mono uppercase tracking-wider font-semibold">Followers</span>
+              <Users className="w-3.5 h-3.5 text-emerald-600" />
+            </div>
+            <div className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+              {followerCount}
+            </div>
+            <div className="text-[11px] text-emerald-600 font-mono mt-0.5">Active subscribers</div>
           </div>
-          <div className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            {answers.length || 86}
-          </div>
-          <div className="text-xs text-slate-500 font-mono mt-1">
-            74% accepted rate
-          </div>
-        </div>
 
-        {/* Questions */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider font-semibold">Questions</span>
-            <HelpCircle className="w-4 h-4 text-indigo-500" />
+          {/* Following Count */}
+          <div className="p-3 sm:p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70">
+            <div className="flex items-center justify-between text-slate-400 mb-1">
+              <span className="text-[11px] font-mono uppercase tracking-wider font-semibold">Following</span>
+              <Users className="w-3.5 h-3.5 text-indigo-500" />
+            </div>
+            <div className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+              {followingCount}
+            </div>
+            <div className="text-[11px] text-slate-400 font-mono mt-0.5">Developers followed</div>
           </div>
-          <div className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            {questions.length || 23}
-          </div>
-          <div className="text-xs text-slate-500 font-mono mt-1">
-            All resolved
-          </div>
-        </div>
 
-        {/* People Reached */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider font-semibold">People reached</span>
-            <Users className="w-4 h-4 text-purple-600" />
-          </div>
-          <div className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            12.4k
-          </div>
-          <div className="text-xs text-slate-500 font-mono mt-1">
-            Across 18 tags
+          {/* Reputation */}
+          <div className="p-3 sm:p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70">
+            <div className="flex items-center justify-between text-slate-400 mb-1">
+              <span className="text-[11px] font-mono uppercase tracking-wider font-semibold">Reputation</span>
+              <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            </div>
+            <div className="font-display text-xl sm:text-2xl font-bold text-emerald-700">
+              {formatMetric(targetUser.reputation || 1)}
+            </div>
+            <div className="text-[11px] text-slate-400 font-mono mt-0.5">Community score</div>
           </div>
         </div>
       </section>
 
-      {/* 3. BADGES & ACHIEVEMENTS SECTION (Stitch Section) */}
-      <section className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Award className="w-5 h-5 text-indigo-600" />
-            <h2 className="font-display text-base sm:text-lg text-slate-900 font-bold tracking-tight">
-              Badges & Achievements
+      {/* 3. USER POSTS STREAM (Reusing EXISTING PostCard) */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-bold text-slate-900">
+              Posts & Threads
             </h2>
-          </div>
-
-          {/* Summary Medals */}
-          <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200/60 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
-              Gold ×3
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-slate-400" />
-              Silver ×12
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-50/50 text-amber-800 border border-amber-200/60 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-amber-700" />
-              Bronze ×28
+            <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
+              {posts.length}
             </span>
           </div>
         </div>
 
-        {/* Recent Earned Badge Chips */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between hover:bg-slate-100/70 transition-colors">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-6 h-6 rounded-md bg-amber-700/10 text-amber-700 flex items-center justify-center font-bold text-xs">
-                🥉
-              </span>
-              <span className="text-xs font-bold text-slate-900">Necromancer</span>
+        {posts.length === 0 ? (
+          <div className="bg-white rounded-2xl p-10 border border-slate-200/90 text-center shadow-card space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <MessageSquare className="w-6 h-6" />
             </div>
-            <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-              Answered a question after 60 days with score of 5+
+            <h3 className="text-sm font-bold text-slate-800">No posts published yet</h3>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              {targetUser.name} hasn't posted any questions, code snippets, or discussions yet.
             </p>
           </div>
-
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between hover:bg-slate-100/70 transition-colors">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-6 h-6 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs">
-                🥈
-              </span>
-              <span className="text-xs font-bold text-slate-900">Nice Answer</span>
-            </div>
-            <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-              Answer score of 10 or more on technical response
-            </p>
+        ) : (
+          <div className="space-y-4">
+            {posts.map((post) => (
+              <PostCard
+                key={post._id}
+                post={post}
+                onTagClick={(tag) => navigate(`/?tag=${encodeURIComponent(tag)}`)}
+                onPostUpdated={(updated) =>
+                  setPosts((prev) => prev.map((p) => (p._id === updated._id ? { ...p, ...updated } : p)))
+                }
+                onPostDeleted={(deletedId) =>
+                  setPosts((prev) => prev.filter((p) => p._id !== deletedId))
+                }
+              />
+            ))}
           </div>
-
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between hover:bg-slate-100/70 transition-colors">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-6 h-6 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs">
-                🥈
-              </span>
-              <span className="text-xs font-bold text-slate-900">Popular Question</span>
-            </div>
-            <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-              Authored question with over 1,000+ developer views
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between hover:bg-slate-100/70 transition-colors">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-6 h-6 rounded-md bg-amber-400/20 text-amber-700 flex items-center justify-center font-bold text-xs">
-                🥇
-              </span>
-              <span className="text-xs font-bold text-slate-900">Enlightened</span>
-            </div>
-            <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-              First to answer and accepted with score of 10+
-            </p>
-          </div>
-        </div>
+        )}
       </section>
 
-      {/* 4. MAIN TWO-COLUMN CONTENT AREA (8 cols + 4 cols from Stitch) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: 8 of 12 */}
-        <section className="lg:col-span-8 space-y-4">
-          {/* Tab Bar + Sub-filter Card */}
-          <div className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
-            {/* Primary Navigation Tabs */}
-            <nav className="flex items-center gap-1 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+      {/* Edit Profile Modal */}
+      {isEditModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in-50 duration-150"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            onClick={() => setIsEditModalOpen(false)}
+          />
+          <div className="relative z-10 w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50/80">
+              <div className="flex items-center gap-2">
+                <Pencil className="w-4 h-4 text-emerald-600" />
+                <h3 className="font-display font-bold text-sm text-slate-900">Edit Profile</h3>
+              </div>
               <button
                 type="button"
-                onClick={() => setActiveTab('answers')}
-                className={cn(
-                  'px-3.5 py-1.5 rounded-xl font-semibold text-xs sm:text-sm transition-all shrink-0',
-                  activeTab === 'answers'
-                    ? 'text-indigo-600 bg-indigo-50 border border-indigo-200/60'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                )}
+                onClick={() => setIsEditModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer"
               >
-                Answers ({answers.length || 86})
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('questions')}
-                className={cn(
-                  'px-3.5 py-1.5 rounded-xl font-semibold text-xs sm:text-sm transition-all shrink-0',
-                  activeTab === 'questions'
-                    ? 'text-indigo-600 bg-indigo-50 border border-indigo-200/60'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                )}
-              >
-                Questions ({questions.length || 23})
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('tags')}
-                className={cn(
-                  'px-3.5 py-1.5 rounded-xl font-semibold text-xs sm:text-sm transition-all shrink-0',
-                  activeTab === 'tags'
-                    ? 'text-indigo-600 bg-indigo-50 border border-indigo-200/60'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                )}
-              >
-                Tags ({userTags.length || 18})
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('activity')}
-                className={cn(
-                  'px-3.5 py-1.5 rounded-xl font-semibold text-xs sm:text-sm transition-all shrink-0',
-                  activeTab === 'activity'
-                    ? 'text-indigo-600 bg-indigo-50 border border-indigo-200/60'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                )}
-              >
-                Activity
-              </button>
-            </nav>
-
-            {/* Sub-filters */}
-            <div className="flex items-center gap-1 font-mono text-xs self-end sm:self-auto">
-              <button
-                type="button"
-                onClick={() => setSubFilter('newest')}
-                className={cn(
-                  'px-2.5 py-1 rounded-lg transition-colors',
-                  subFilter === 'newest'
-                    ? 'bg-slate-100 text-slate-900 font-semibold'
-                    : 'text-slate-500 hover:text-slate-900'
-                )}
-              >
-                Newest
-              </button>
-              <button
-                type="button"
-                onClick={() => setSubFilter('highest')}
-                className={cn(
-                  'px-2.5 py-1 rounded-lg transition-colors',
-                  subFilter === 'highest'
-                    ? 'bg-slate-100 text-slate-900 font-semibold'
-                    : 'text-slate-500 hover:text-slate-900'
-                )}
-              >
-                Highest Score
-              </button>
-              <button
-                type="button"
-                onClick={() => setSubFilter('accepted')}
-                className={cn(
-                  'px-2.5 py-1 rounded-lg transition-colors',
-                  subFilter === 'accepted'
-                    ? 'bg-slate-100 text-slate-900 font-semibold'
-                    : 'text-slate-500 hover:text-slate-900'
-                )}
-              >
-                Accepted
+                <X className="w-4 h-4" />
               </button>
             </div>
-          </div>
 
-          {/* Tab 1: Answers Feed */}
-          {activeTab === 'answers' && (
-            <div className="space-y-3.5">
-              {loading ? (
-                Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-3">
-                    <SkeletonLoader className="h-5 w-3/4" />
-                    <SkeletonLoader className="h-4 w-full" />
-                    <SkeletonLoader className="h-4 w-1/3" />
-                  </div>
-                ))
-              ) : filteredAnswers.length === 0 ? (
-                <div className="p-10 text-center bg-white border border-slate-200/80 rounded-2xl">
-                  <MessageSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                  <h4 className="font-display font-semibold text-slate-800 text-sm">No answers found</h4>
-                  <p className="text-xs text-slate-400 mt-1">
-                    No answers match the selected filter criteria.
-                  </p>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (savingProfile) return;
+                const cleanName = editName.trim();
+                const cleanBio = editBio.trim();
+                if (cleanName.length < 2 || cleanName.length > 80) {
+                  toast.error('Name must be between 2 and 80 characters');
+                  return;
+                }
+                setSavingProfile(true);
+                try {
+                  const res = await api.patch('/users/me', {
+                    name: cleanName,
+                    bio: cleanBio,
+                    avatarUrl: editAvatar,
+                  });
+                  const updatedUser = res.data.user;
+                  setProfileData((prev) => (prev ? { ...prev, user: updatedUser } : prev));
+                  setUser(updatedUser);
+                  setIsEditModalOpen(false);
+                  toast.success('Profile updated');
+                } catch (err) {
+                  toast.error(err.response?.data?.error || 'Failed to update profile');
+                } finally {
+                  setSavingProfile(false);
+                }
+              }}
+              className="p-5 space-y-4"
+            >
+              <AvatarPicker value={editAvatar} onChange={setEditAvatar} compact />
+
+              <div className="space-y-1.5">
+                <label htmlFor="edit-profile-name" className="block text-xs font-semibold text-slate-700">
+                  Display Name
+                </label>
+                <input
+                  id="edit-profile-name"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="edit-profile-bio" className="block text-xs font-semibold text-slate-700">
+                    Bio
+                  </label>
+                  <span className="text-[11px] font-mono text-slate-400">{editBio.length} / 300</span>
                 </div>
-              ) : (
-                filteredAnswers.map((answer) => {
-                  const parentSlug = answer.questionId?.slug;
-                  const parentTitle =
-                    answer.questionId?.title ||
-                    'How to handle race conditions in React Server Actions with optimistic UI updates?';
+                <textarea
+                  id="edit-profile-bio"
+                  rows={3}
+                  maxLength={300}
+                  value={editBio}
+                  onChange={(e) => setEditBio(e.target.value)}
+                  placeholder="Tell the community what you build..."
+                  className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-emerald-500 resize-none"
+                />
+              </div>
 
-                  return (
-                    <article
-                      key={answer._id}
-                      className={cn(
-                        'bg-white rounded-2xl p-5 sm:p-6 shadow-2xs border border-slate-200/80 hover:shadow-xs transition-shadow space-y-3',
-                        answer.isAccepted && 'border-l-4 border-l-emerald-500'
-                      )}
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <Link
-                          to={parentSlug ? `/questions/${parentSlug}` : '/'}
-                          className="font-display text-sm sm:text-base text-slate-900 hover:text-indigo-600 transition-colors font-bold leading-snug"
-                        >
-                          {parentTitle}
-                        </Link>
-
-                        {answer.isAccepted && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-mono text-xs font-semibold shrink-0 border border-emerald-200/60">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Accepted</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
-                        {answer.body?.replace(/#+/g, '').slice(0, 180) ||
-                          'You should track monotonic dispatch IDs using useRef and reconcile in useTransition...'}
-                      </p>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                        <div className="flex items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded bg-slate-100 font-mono text-[11px] text-slate-600">
-                            react
-                          </span>
-                          <span className="px-2 py-0.5 rounded bg-slate-100 font-mono text-[11px] text-slate-600">
-                            mongodb
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-3 font-mono text-xs text-slate-400">
-                          <span className="inline-flex items-center gap-1 font-bold text-emerald-600">
-                            <ThumbsUp className="w-3.5 h-3.5" />
-                            <span>+{answer.voteScore || 42}</span>
-                          </span>
-                          <span>•</span>
-                          <span>answered {formatRelativeTime(answer.createdAt)}</span>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })
-              )}
-            </div>
-          )}
-
-          {/* Tab 2: Questions Feed */}
-          {activeTab === 'questions' && (
-            <div className="space-y-3.5">
-              {filteredQuestions.length === 0 ? (
-                <div className="p-10 text-center bg-white border border-slate-200/80 rounded-2xl">
-                  <HelpCircle className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                  <h4 className="font-display font-semibold text-slate-800 text-sm">No questions asked yet</h4>
+              {/* Theme preference inside Profile Settings modal */}
+              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="flex items-center gap-2">
+                  {theme === 'dark' ? (
+                    <Moon className="w-4 h-4 text-emerald-500" />
+                  ) : (
+                    <Sun className="w-4 h-4 text-amber-500" />
+                  )}
+                  <span className="text-xs font-semibold text-slate-800">Interface Theme</span>
                 </div>
-              ) : (
-                filteredQuestions.map((q) => (
-                  <article
-                    key={q._id}
-                    className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow space-y-2.5"
-                  >
-                    <Link
-                      to={`/questions/${q.slug}`}
-                      className="font-display text-sm sm:text-base text-slate-900 hover:text-indigo-600 transition-colors font-bold leading-snug block"
-                    >
-                      {q.title}
-                    </Link>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {(q.tags || []).map((t) => (
-                          <TagChip key={t} name={t} size="sm" />
-                        ))}
-                      </div>
-
-                      <div className="flex items-center gap-4 font-mono text-xs text-slate-500">
-                        <span>
-                          <strong className="text-slate-800">{q.voteScore || 0}</strong> votes
-                        </span>
-                        <span>
-                          <strong className="text-slate-800">{q.answerCount || 0}</strong> answers
-                        </span>
-                        <span>asked {formatRelativeTime(q.createdAt)}</span>
-                      </div>
-                    </div>
-                  </article>
-                ))
-              )}
-            </div>
-          )}
-
-          {/* Tab 3: Tags Feed */}
-          {activeTab === 'tags' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {userTags.map((t) => (
-                <div
-                  key={t.tag}
-                  className="p-4 bg-white rounded-xl border border-slate-200/80 shadow-2xs flex items-center justify-between"
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                 >
-                  <TagChip name={t.tag} />
-                  <span className="font-mono text-xs text-slate-400">
-                    {t.count} posts
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Tab 4: Activity Feed */}
-          {activeTab === 'activity' && (
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
-              <h3 className="font-display text-sm font-bold text-slate-800">
-                Detailed Activity Log
-              </h3>
-              <div className="space-y-3 font-mono text-xs text-slate-600">
-                <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
-                  <span>Answer marked as accepted solution (+15 reputation)</span>
-                  <span className="text-slate-400">2h ago</span>
-                </div>
-                <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
-                  <span>Received upvote on technical question (+5 reputation)</span>
-                  <span className="text-slate-400">5h ago</span>
-                </div>
-                <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
-                  <span>Unlocked 'Enlightened' Gold Badge</span>
-                  <span className="text-slate-400">1d ago</span>
-                </div>
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* RIGHT COLUMN: 4 of 12 (Sidebar Cards from Stitch) */}
-        <aside className="lg:col-span-4 space-y-5">
-          {/* 1. Top Tags Card */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3.5">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-slate-900">Top Tags</h3>
-              <span className="font-mono text-[11px] text-slate-400">18 total</span>
-            </div>
-
-            <div className="space-y-2 font-mono text-xs">
-              <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-slate-100/70 transition-colors">
-                <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/50">
-                  mongodb
-                </span>
-                <div className="flex items-center gap-2 text-slate-500">
-                  <span>42 answers</span>
-                  <span className="font-bold text-indigo-600">1.2k score</span>
-                </div>
+                  {theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
+                </button>
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-slate-100/70 transition-colors">
-                <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200/50">
-                  express
-                </span>
-                <div className="flex items-center gap-2 text-slate-500">
-                  <span>24 answers</span>
-                  <span className="font-bold text-indigo-600">680 score</span>
-                </div>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingProfile}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                >
+                  {savingProfile && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Save Changes</span>
+                </button>
               </div>
-
-              <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-slate-100/70 transition-colors">
-                <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 font-semibold border border-purple-200/50">
-                  react
-                </span>
-                <div className="flex items-center gap-2 text-slate-500">
-                  <span>12 answers</span>
-                  <span className="font-bold text-indigo-600">420 score</span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-slate-100/70 transition-colors">
-                <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold border border-sky-200/50">
-                  node.js
-                </span>
-                <div className="flex items-center gap-2 text-slate-500">
-                  <span>8 answers</span>
-                  <span className="font-bold text-indigo-600">310 score</span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-slate-100/70 transition-colors">
-                <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200/50">
-                  jwt
-                </span>
-                <div className="flex items-center gap-2 text-slate-500">
-                  <span>6 answers</span>
-                  <span className="font-bold text-indigo-600">220 score</span>
-                </div>
-              </div>
-            </div>
+            </form>
           </div>
-
-          {/* 2. Activity Streak Card */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
-                <span>7-Day Streak</span>
-              </h3>
-              <span className="font-mono text-xs text-emerald-600 font-semibold">Active</span>
-            </div>
-
-            {/* Streak 7 boxes */}
-            <div className="grid grid-cols-7 gap-1.5 pt-1">
-              {['M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
-                <div key={i} className="flex flex-col items-center gap-1 font-mono text-[11px]">
-                  <div className="w-full h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white font-bold">
-                    ✓
-                  </div>
-                  <span className="text-slate-400">{day}</span>
-                </div>
-              ))}
-              <div className="flex flex-col items-center gap-1 font-mono text-[11px]">
-                <div className="w-full h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold">
-                  ✓
-                </div>
-                <span className="text-slate-700 font-bold">S</span>
-              </div>
-            </div>
-
-            <p className="text-[11px] font-mono text-slate-500 pt-1">
-              Current streak: <strong className="text-slate-900">7 days</strong> • Best: <strong className="text-slate-900">24 days</strong>
-            </p>
-          </div>
-
-          {/* 3. Recent Activity Mini-Timeline */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3.5">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <History className="w-4 h-4 text-indigo-600" />
-                <span>Recent Activity</span>
-              </h3>
-            </div>
-
-            <div className="relative pl-5 space-y-4 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-              <div className="relative">
-                <span className="absolute -left-5 top-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-white" />
-                <p className="text-xs text-slate-800 font-medium leading-tight">
-                  Answered question in <span className="text-indigo-600 font-semibold font-mono">#mongodb</span>
-                </p>
-                <span className="text-[10px] font-mono text-slate-400">2h ago</span>
-              </div>
-
-              <div className="relative">
-                <span className="absolute -left-5 top-1 w-2.5 h-2.5 rounded-full bg-indigo-600 ring-4 ring-white" />
-                <p className="text-xs text-slate-800 font-medium leading-tight">
-                  Upvoted Marcus Chen's solution
-                </p>
-                <span className="text-[10px] font-mono text-slate-400">5h ago</span>
-              </div>
-
-              <div className="relative">
-                <span className="absolute -left-5 top-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-white" />
-                <p className="text-xs text-slate-800 font-medium leading-tight">
-                  Earned <span className="font-semibold text-slate-900">'Enlightened'</span> badge
-                </p>
-                <span className="text-[10px] font-mono text-slate-400">1d ago</span>
-              </div>
-
-              <div className="relative">
-                <span className="absolute -left-5 top-1 w-2.5 h-2.5 rounded-full bg-slate-300 ring-4 ring-white" />
-                <p className="text-xs text-slate-800 font-medium leading-tight">
-                  Commented on Next.js 15 RFC
-                </p>
-                <span className="text-[10px] font-mono text-slate-400">2d ago</span>
-              </div>
-            </div>
-          </div>
-        </aside>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
+export default UserProfile;

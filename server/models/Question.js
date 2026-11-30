@@ -16,7 +16,7 @@ const questionSchema = new mongoose.Schema(
     // Reddit-style Feed Extensions (Backward compatible)
     postType: {
       type: String,
-      enum: ['question', 'showdev', 'devtea', 'discussion', 'news'],
+      enum: ['question', 'showdev', 'devtea', 'discussion', 'news', 'poll', 'code', 'media'],
       default: 'question',
     },
     mediaType: {
@@ -31,6 +31,12 @@ const questionSchema = new mongoose.Schema(
       {
         text: { type: String, required: true },
         votes: { type: Number, default: 0 },
+      },
+    ],
+    votedBy: [
+      {
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        optionIndex: { type: Number, default: 0 },
       },
     ],
     communityId: {

@@ -10,6 +10,7 @@ import {
   Menu,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useAuthModalStore } from '@/store/useAuthModalStore';
 import { useLayoutStore } from '@/store/useLayoutStore';
 import { formatMetric, cn } from '@/lib/utils';
 import { Avatar } from '@/components/ui/Avatar';
@@ -40,6 +41,7 @@ export function Navbar({ onSearch, searchQuery = '' }) {
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
   const { user } = useAuthStore();
+  const { openAuthModal } = useAuthModalStore();
   const {
     leftSidebarOpen,
     toggleLeftSidebar,
@@ -199,7 +201,17 @@ export function Navbar({ onSearch, searchQuery = '' }) {
             {/* 3. "+ Create" Pill Button matching Image 1 */}
             <button
               type="button"
-              onClick={() => navigate('/ask')}
+              onClick={() => {
+                if (!user) {
+                  openAuthModal({
+                    mode: 'login',
+                    reason: 'Sign in to publish a question or discussion.',
+                    redirectTo: '/ask',
+                  });
+                } else {
+                  navigate('/ask');
+                }
+              }}
               className="inline-flex items-center gap-1.5 px-3.5 sm:px-4.5 py-2 sm:py-2 rounded-full border border-emerald-500/90 text-emerald-700 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-600 text-xs sm:text-sm font-semibold transition-all shadow-2xs cursor-pointer"
               title="Create a new question or discussion"
             >
@@ -210,19 +222,29 @@ export function Navbar({ onSearch, searchQuery = '' }) {
             {/* 4. Notification Bell with Active Green Dot */}
             <NotificationBell />
 
-            {/* 5. User Profile Link / Avatar */}
-            <Link
-              to="/profile"
-              className="flex items-center gap-1.5 ml-1 p-0.5 rounded-full ring-2 ring-slate-200/90 hover:ring-primary/50 transition-all select-none"
-              title={user?.name ? `${user.name} Profile` : 'My Profile'}
-            >
-              <Avatar
-                src={user?.avatarUrl}
-                name={user?.name || 'Developer'}
-                size="sm"
-                className="w-8 h-8 sm:w-9 sm:h-9"
-              />
-            </Link>
+            {/* 5. User Profile Link / Guest Sign In CTA */}
+            {user ? (
+              <Link
+                to="/profile"
+                className="flex items-center gap-1.5 ml-1 p-0.5 rounded-full ring-2 ring-slate-200/90 hover:ring-primary/50 transition-all select-none"
+                title={`${user.name} Profile`}
+              >
+                <Avatar
+                  src={user.avatarUrl}
+                  name={user.name}
+                  size="sm"
+                  className="w-8 h-8 sm:w-9 sm:h-9"
+                />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuthModal({ mode: 'login' })}
+                className="ml-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-2xs transition-colors cursor-pointer"
+              >
+                <span>Sign In</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

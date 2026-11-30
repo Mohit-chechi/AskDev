@@ -1,0 +1,329 @@
+.ad-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ad-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.ad-chart-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.ad-chart-readout strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.ad-grid-line {
+  stroke: #e8edf0;
+}
+
+.ad-donut-track {
+  stroke: #eef2f5;
+}
+
+.ad-axis {
+  fill: #94a3b8;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.ad-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.ad-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+}
+
+.ad-legend i {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+}
+
+.ad-legend .ad-muted {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.ad-muted {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.ad-chart-data {
+  margin-top: 0.25rem;
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 0.6rem;
+}
+
+.ad-chart-data summary {
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4f46e5;
+  user-select: none;
+}
+
+.ad-table-scroll {
+  margin-top: 0.6rem;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+}
+
+.ad-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.ad-table-scroll th,
+.ad-table-scroll td {
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+.ad-table-scroll th {
+  position: sticky;
+  top: 0;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+}
+
+.ad-mix {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+}
+
+@media (max-width: 520px) {
+  .ad-mix {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.ad-donut {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ad-donut svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ad-donut > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ad-donut > div strong {
+  font-size: 1.35rem;
+  line-height: 1.1;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ad-donut > div span {
+  font-size: 0.68rem;
+  color: #64748b;
+  margin-top: 0.15rem;
+}
+
+.ad-mix-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.ad-mix-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: #334155;
+  padding: 0.22rem 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.ad-mix-list span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-transform: capitalize;
+  font-weight: 500;
+}
+
+.ad-mix-list i {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.ad-mix-list strong {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: #0f172a;
+}
+
+.ad-mix-list small {
+  color: #64748b;
+  font-weight: 500;
+  margin-left: 0.25rem;
+}
+
+.ad-hour-bars {
+  height: 150px;
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+  padding: 0.5rem 0.25rem 0.25rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ad-hour-bars > div {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+}
+
+.ad-hour-bars > div > div {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 4px 4px 0 0;
+  transition: opacity 0.15s ease;
+}
+
+.ad-hour-bars > div:hover > div {
+  opacity: 0.85;
+}
+
+.ad-hour-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  font-size: 0.7rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  color: #94a3b8;
+}
+
+.ad-chart-note {
+  margin-top: 0.65rem;
+  font-size: 0.75rem;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.ad-chart-note strong {
+  color: #0f172a;
+}
+
+/* Dark Theme Admin Charts */
+html.dark .ad-chart-readout {
+  background: #162032;
+  border-color: #213047;
+  color: #94a3b8;
+}
+
+html.dark .ad-chart-readout strong,
+html.dark .ad-donut > div strong,
+html.dark .ad-mix-list strong,
+html.dark .ad-chart-note strong {
+  color: #f1f5f9;
+}
+
+html.dark .ad-grid-line {
+  stroke: #1f2b3f;
+}
+
+html.dark .ad-donut-track {
+  stroke: #1f2b3f;
+}
+
+html.dark .ad-legend,
+html.dark .ad-mix-list > div,
+html.dark .ad-chart-note {
+  color: #cbd5e1;
+}
+
+html.dark .ad-mix-list > div {
+  border-bottom-color: #1f2b3f;
+}
+
+html.dark .ad-chart-data {
+  border-top-color: #213047;
+}
+
+html.dark .ad-chart-data summary {
+  color: #a5b4fc;
+}
+
+html.dark .ad-table-scroll,
+html.dark .ad-hour-bars {
+  border-color: #213047;
+}
+
+html.dark .ad-table-scroll th {
+  background: #162032;
+  color: #cbd5e1;
+}
+
+html.dark .ad-table-scroll td {
+  border-bottom-color: #1b273b;
+  color: #e2e8f0;
+}

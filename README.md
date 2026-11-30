@@ -1,242 +1,236 @@
-# DevQuery — Modern Developer Knowledge & Q&A Platform
+# AskDev — Developer Q&A & Community Platform
 
-DevQuery is a full-stack, editorial-grade developer question-and-answer platform built for engineering communities. Inspired by modern developer hubs, DevQuery features real-time vote scoring, transactional reputation compensation, Markdown authoring with syntax highlighting, live answers pill logic, tag taxonomies, user profiles, and an integrated notifications system.
+AskDev is a full-stack MERN developer Q&A and Reddit-style community discussion platform. It supports JWT authentication, multi-format posts (questions, discussions, code snippets, media uploads, polls), public developer communities, bookmarks, user profiles, notifications, and an admin moderation dashboard.
 
 ---
 
 ## Features
 
-- **Authoritative Feed & Multi-Sort**: Browse questions by Newest, Active, Most Voted, and Unanswered with instant URL parameter synchronization (`?sort=`, `?tag=`, `?search=`).
-- **Condition-Driven Answer Pills**:
-  - **Solved**: Emerald pill + checkmark (`isAccepted === true`).
-  - **Answered**: Soft indigo pill (`answerCount > 0`).
-  - **Unanswered**: Dashed slate pill (`answerCount === 0`).
-- **Full-Featured Question Detail**:
-  - Rich Markdown rendering with safe protocol sanitization and code copy buttons.
-  - Pinned accepted solutions with verified emerald flair.
-  - Interactive voting gutter with optimistic updates and server synchronization.
-  - Inline question and answer commenting threads.
-  - "Your Answer" dual-tab editor with live Markdown preview.
-- **Derived Mobile Experience**:
-  - Vertical desktop vote column reflows into a horizontal action bar above post bodies on mobile viewports (`< 640px`).
-  - Full-width stacked comments for seamless mobile touch navigation.
-- **Editorial Ask Question Workflow**:
-  - Live title validation with dynamic clarity and optimal length indicator (40–100 chars, min 15).
-  - Rich problem details editor with formatting toolbar and live preview tab.
-  - Tag autocomplete and input (max 5 tags) with server suggestions.
-  - Side guidance checklist for high-signal question authoring.
-- **Interactive Knowledge Taxonomies**:
-  - Dedicated Tags directory (`/tags`) with real-time concept search, question counters, and instant feed filtering.
-- **Comprehensive User Profile & Reputation Engine**:
-  - Built from official Google Stitch screen `72d749a75ba346ea9a9f61751f4cf9e8` ("Aarav Sharma — Profile").
-  - Dual routing support: personal profile (`/profile`) and public peer profiles (`/users/:id`).
-  - Hero profile card with online status, `@handle`, bio, rank badge (`Top 4% this month`), join/active metadata, and one-click clipboard share toast.
-  - 4 Key metric cards (Reputation growth, answer accept rate, question resolution, audience reach).
-  - Badges & Achievements showcases with Gold/Silver/Bronze counts and badge cards (`Necromancer`, `Nice Answer`, `Popular Question`, `Enlightened`).
-  - 8/4 grid featuring tabbed answers/questions/tags/activity, 7-day streak card, and activity timeline.
-  - Live reputation ledger tracked directly in the database (`GET /api/users/me` and `GET /api/users/:id/profile`).
-- **Real-Time Notifications Center**:
-  - Notifications feed categorized by event (`vote`, `answer`, `accept`, `comment`).
-  - Single-click "Mark all as read" (`PATCH /api/notifications/read-all`) and individual read markers.
-- **Editorial 404 Experience**:
-  - Glassmorphic card with orbital compass illustration, recovery search module, and popular tag quick-destinations.
-- **Stored XSS Neutralization**:
-  - Zero `dangerouslySetInnerHTML`.
-  - Zero `rehype-raw`.
-  - Protocol whitelist neutralizing `javascript:` links and injected script attributes (SPEC Acceptance Test 2 compliant).
+- **JWT Authentication, Popup Sign-In & Role Isolation**:
+  - Global centered **Sign-In / Create Account Popup Modal** triggered seamlessly when guests click protected actions (vote, save, comment, answer, report, join community, `+ Create`), plus clean standalone `/login` and `/register` pages without app sidebars or exposed demo passwords.
+  - Curated **Multi-Avatar Selector** (`12` SVG presets) available during registration and inside **Edit Profile** (`POST /api/auth/register`, `PATCH /api/users/me`).
+  - Account registration always assigns the `user` role; suspended accounts (`isSuspended`) are blocked with `403`.
+  - Requires `JWT_SECRET` in `server/.env` (server fails fast if unconfigured).
+  - Seeded demo password initialization (`NODE_ENV !== 'production'` + `ENABLE_DEMO_AUTH=true`) is gated off for production deployments.
+- **Main Feed, Popular Discussions & Search (`/`, `/discussions`)**:
+  - Discover / Following feeds with multi-sort (`latest`, `votes`, `trending`, `unanswered`), media filters, URL-synced keyword search, and tag filtering (`?search=`, `?tag=`).
+  - Rich post creation supporting Markdown text, syntax-highlighted code snippets, image/video/GIF attachments (`POST /api/upload`), polls, and posting into a selected community.
+- **Question / Thread Detail (`/questions/:slug`, `/ask`)**:
+  - Post media, polls, code copy, upvote/downvote (`PUT /api/votes`), accepted answers (`POST /api/answers/:id/accept`), post and answer comments, poll voting, owner edit/delete, bookmarks, and report modal (`POST /api/flags`).
+- **Public Communities (`/explore`, `/communities`, `/communities/:slug`)**:
+  - Public communities only (`type: 'public'`), enforced in both the UI wizard and `POST /api/communities`.
+  - Community search, sorting, post-type tabs, inline community post composer, and persistent Join/Leave (`POST/DELETE /api/communities/:slug/join`).
+- **Bookmarks, Notifications & Profiles (`/bookmarks`, `/notifications`, `/profile`, `/users/:id`)**:
+  - Saved posts view (`GET /api/questions?bookmarked=true`), follow/unfollow, Edit Profile (`PATCH /api/users/me` for name and bio), and notifications resolving directly to target post slugs (`refSlug`).
+- **Isolated Admin Operations Console (`/admin`)**:
+  - Server-protected by `requireAuth` + `requireAdmin` (`role === 'admin'`).
+  - **Restricted Shell & Route Lock**: Signing in as an admin routes directly to `/admin` in a standalone obsidian-slate Admin Console (`AdminLayout`) with zero community navbar/sidebar and redirects regular community routes back to `/admin` until sign-out.
+  - **Overview & Charts**: Date-range switch (`7d`/`30d`/`90d`), KPI cards with period deltas, interactive daily activity & signups SVG line chart, 24-hour IST peak activity bar chart, post-type donut breakdown, trending topics, top contributors, and CSV/JSON analytics export (`GET /api/admin/analytics`).
+  - **Moderation & Inspection Drawer**: Searchable paginated posts (`GET /api/admin/questions`), report triage (`GET /api/admin/flags`, `PATCH /api/admin/flags/:id`), and inline `AdminInspectDrawer` (`GET /api/admin/questions/:id`) to view full content/media/reports without leaving `/admin`.
+  - **Users, Communities & Audit Log**: Filterable user governance directory with moderator role toggle (`PATCH /api/admin/users/:id/role`) and account suspension/restoration (`PATCH /api/admin/users/:id/status`), community summary (`GET /api/admin/communities`), and immutable admin `AuditLog` timeline (`GET /api/admin/audit-logs`).
 
 ---
 
 ## Tech Stack
 
-- **Frontend**:
-  - **Framework**: React 18 with Vite
-  - **Routing**: React Router v6
-  - **Styling**: Tailwind CSS + Vanilla CSS tokens
-  - **Component Library**: shadcn/ui architectural component kit
-  - **State Management**: Zustand (`useAuthStore`)
-  - **HTTP Client**: Axios with global interceptors
-  - **Markdown & Code**: `react-markdown`, `remark-gfm`, `rehype-highlight`
-  - **Icons**: Lucide React
-- **Backend**:
-  - **Runtime**: Node.js (ES Modules)
-  - **Web Framework**: Express.js
-  - **Database**: MongoDB with Mongoose ODM
-  - **Concurrency & State Machine**: Compound unique indexes with compensating atomic rollbacks (`$inc`) for multi-document transaction-free deployments
-- **Design & Prototyping**:
-  - Google Stitch MCP design extraction (`projects/4106446678811818188`)
-
----
-
-## Folder Structure
-
-```
-BEE-PROJECT/
-├── client/                     # Vite + React Frontend Application
-│   ├── public/                 # Static assets & icons
-│   ├── src/
-│   │   ├── api/                # Axios API instance and configurations
-│   │   ├── components/
-│   │   │   ├── layout/         # Navbar, Sidebar, RightSidebar, NotificationBell
-│   │   │   └── ui/             # shadcn/ui components (Button, Card, Avatar, TagChip,
-│   │   │                       # AnswerPill, VoteControl, MarkdownRenderer, Toaster, etc.)
-│   │   ├── lib/                # Utilities (cn, formatMetric, formatRelativeTime)
-│   │   ├── pages/              # Application pages:
-│   │   │   ├── QuestionsFeed.jsx       # Page 1: Main Feed (/)
-│   │   │   ├── QuestionDetail.jsx      # Page 2: Question View (/questions/:slug)
-│   │   │   ├── AskQuestion.jsx         # Page 3: Ask Form (/ask)
-│   │   │   ├── TagsDirectory.jsx       # Page 4: Tags Directory (/tags)
-│   │   │   ├── UserProfile.jsx         # Page 5: Profile (/profile - Derived)
-│   │   │   ├── NotificationsCenter.jsx # Page 6: Notifications (/notifications - Derived)
-│   │   │   ├── NotFound.jsx            # Page 7: 404 Recovery (*)
-│   │   │   └── StyleGuide.jsx          # Component Kit & Token Visualizer (/style-guide)
-│   │   ├── store/              # Zustand Auth & Notification Store
-│   │   ├── App.jsx             # Top-level Router & Layout
-│   │   ├── main.jsx            # React root mount
-│   │   └── index.css           # Design tokens, Tailwind directives, custom utilities
-│   ├── index.html              # HTML shell
-│   ├── package.json
-│   ├── tailwind.config.js
-│   └── vite.config.js
-│
-├── server/                     # Express.js REST API Backend
-│   ├── config/                 # Database connection (db.js)
-│   ├── constants/              # Reputation rules & points constants
-│   ├── middleware/             # Dev authentication & rate limiting
-│   ├── models/                 # Mongoose Models (User, Question, Answer, Vote, Comment, Notification, Flag)
-│   ├── routes/                 # Express API Route Handlers
-│   │   ├── questions.js        # Question CRUD, multi-sort, search, and detail
-│   │   ├── answers.js          # Answer creation and acceptance flow
-│   │   ├── votes.js            # Vote engine state machine & reputation balance
-│   │   ├── comments.js         # Commenting threads
-│   │   ├── tags.js             # Tag aggregation
-│   │   ├── users.js            # User profile and me endpoints
-│   │   └── notifications.js    # Notifications retrieval and read markers
-│   ├── scripts/                # Database seed script (seed.js)
-│   ├── utils/                  # Slug generation utilities
-│   ├── package.json
-│   └── server.js               # Express app bootstrap
-│
-├── docs/                       # Project Documentation
-│   ├── SPEC.md                 # Full-stack system specification
-│   └── design/                 # Design System Artifacts
-│       ├── STITCH_SOURCE.md        # Stitch project audit and screen metadata
-│       ├── DESIGN.md               # Visual foundations, tokens, and screen lineage
-│       ├── UI_STANDARDS.md         # Component specifications and interaction states
-│       ├── COMPONENT_KIT.md        # shadcn component inventory
-│       ├── FIDELITY_CHECKLIST.md   # 10-rule fidelity verification audit
-│       └── PRE_FLIGHT_CHECKLIST.md # Pre-implementation design tokens checklist
-│
-├── scripts/                    # Automated testing and verification utilities
-│   ├── e2e-sanity.mjs          # End-to-end automated sanity verification pass
-│   └── check-rep-mongo.js      # MongoDB reputation ledger verification script
-│
-├── .gitignore
-└── README.md                   # Project documentation root
-```
+- **Frontend**: React, Vite, React Router, Tailwind CSS, Zustand (`useAuthStore`), Axios, `react-markdown`, `remark-gfm`, `rehype-highlight`, Lucide React
+- **Backend**: Node.js (ES Modules), Express.js, MongoDB + Mongoose ODM, `bcryptjs`, `jsonwebtoken`, Helmet, CORS, Multer uploads
 
 ---
 
 ## Setup Instructions
 
 ### Prerequisites
-- **Node.js**: v18.0.0 or higher
-- **MongoDB**: Local MongoDB instance running on port `27017` or MongoDB Atlas URI
-
----
+- **Node.js**: v18+
+- **MongoDB**: Local MongoDB on port `27017` or a MongoDB Atlas connection URI
 
 ### 1. Backend Setup
 
-1. Open a terminal and navigate to the `server` directory:
+1. Navigate to the `server` directory and install dependencies:
    ```bash
    cd server
-   ```
-
-2. Install backend dependencies:
-   ```bash
    npm install
    ```
 
-3. Configure environment variables:
-   Create a `.env` file in `server/` (or copy `.env.example`):
+2. Create `server/.env` from [`server/.env.example`](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/server/.env.example):
    ```env
    PORT=5000
    MONGO_URI=mongodb://127.0.0.1:27017/devask
-   DEV_USER_EMAIL=developer@example.com
+   JWT_SECRET=<your-long-random-secret>
+   ENABLE_DEMO_AUTH=false
    CLIENT_URL=http://localhost:5173
    NODE_ENV=development
    ```
+   - `JWT_SECRET` is mandatory; replace it with a strong random secret before starting the server.
+   - Set `ENABLE_DEMO_AUTH=true` in local `development` only if you want startup to initialize seeded demo passwords (`Demo@1234` by default). Keep `ENABLE_DEMO_AUTH=false` in production.
+   - **Important Security Note (Existing Demo Passwords):** Disabling `ENABLE_DEMO_AUTH` stops startup from initializing missing hashes, **but it does not invalidate passwords already saved in MongoDB**. Before any public deployment, update or rotate all stored demo account passwords—especially the seeded admin account (`developer@example.com`).
 
-4. Seed the database:
-   Populate users, questions, answers, votes, and notifications:
+3. Optional initial database seed:
    ```bash
    npm run seed
    ```
 
-5. Start the backend development server:
+4. Start the backend server:
    ```bash
    npm run dev
    ```
-   *The API server will listen on `http://localhost:5000`.*
-
----
+   The API listens on `http://localhost:5000` (health check at `GET /health`).
 
 ### 2. Frontend Setup
 
-1. Open a new terminal and navigate to the `client` directory:
+1. Open a new terminal in `client/` and install dependencies:
    ```bash
    cd client
-   ```
-
-2. Install frontend dependencies:
-   ```bash
    npm install
    ```
 
-3. Configure environment variables (optional):
-   Create a `.env` file in `client/`:
+2. Optional environment variable in `client/.env`:
    ```env
-   VITE_API_BASE_URL=http://localhost:5000/api
+   VITE_API_URL=http://localhost:5000/api
    ```
-   *(Defaults to `http://localhost:5000/api` if omitted).*
+   *(If omitted, [axios.js](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/client/src/api/axios.js) defaults to `/api`, which [vite.config.js](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/client/vite.config.js) proxies to `http://127.0.0.1:5000` during local development.)*
 
-4. Start the frontend Vite development server:
+3. Start the Vite dev server (or run `npm run build` for production):
    ```bash
    npm run dev
    ```
-   *The application will be live at `http://localhost:5173`.*
+   Open `http://localhost:5173`.
 
 ---
 
-## API Endpoint Summary Table
+## Cloud Deployment (Vercel + Render/Railway + MongoDB Atlas)
+
+### 1. Database (MongoDB Atlas)
+1. Create a MongoDB Atlas cluster and copy your connection string (`mongodb+srv://...`).
+2. Allow network access (`0.0.0.0/0` or your Render/Railway outbound IPs) and create a database user.
+
+### 2. Backend on Render or Railway (`server/`)
+A Blueprint file ([render.yaml](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/render.yaml)) is included at the repository root, or configure manually:
+- **Root Directory**: `server`
+- **Build Command**: `npm install`
+- **Start Command**: `npm start` (`node server.js`)
+- **Health Check Path**: `/health`
+- **Environment Variables**:
+  - `NODE_ENV=production`
+  - `MONGO_URI=<your-mongodb-atlas-uri>`
+  - `JWT_SECRET=<strong-random-secret>`
+  - `ENABLE_DEMO_AUTH=false`
+  - `CLIENT_URL=https://<your-vercel-app>.vercel.app` *(comma-separated if you also want preview URLs allowed)*
+
+### 3. Frontend on Vercel (`client/`)
+[client/vercel.json](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/client/vercel.json) provides React Router SPA fallback rewrites (`/(.*) -> /index.html`).
+- **Root Directory**: `client`
+- **Framework Preset**: `Vite`
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
+- **Environment Variable**:
+  - `VITE_API_URL=https://<your-render-or-railway-domain>/api`
+
+*(Media files uploaded via `/uploads/...` resolve against `VITE_API_URL`'s origin automatically in [utils.js](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/client/src/lib/utils.js). Note that Render free-tier disks reset on redeploy, so use Cloudinary/S3 later if you need permanent production file uploads. Before making a public site live, rotate any seeded/demo passwords in Atlas—especially the admin account.)*
+
+---
+
+## Frontend Routes
+
+- `/` — Main community feed (Following / Discover, sort, search, tags)
+- `/discussions` — Popular / Discussions stream
+- `/questions/:slug` (and `/discussions/:slug`) — Post detail, answers, comments, save/report/edit/delete
+- `/ask` — Dedicated post/question creation page
+- `/explore` / `/communities` (and `/tags`, `/community`) — Public communities directory
+- `/communities/:slug` (and `/community/:slug`) — Single community view, Join/Leave, community feed
+- `/tags-directory` — Tags taxonomy directory
+- `/bookmarks` — Authenticated user's saved posts
+- `/notifications` — Authenticated user's notifications center
+- `/profile` (and `/profile/:id`, `/users/:id`) — User profile, Edit Profile, account auth controls
+- `/login`, `/register` — Authentication pages
+- `/admin` — Admin moderation dashboard (`role === 'admin'`)
+
+---
+
+## API Endpoint Summary
 
 | Method | Endpoint | Description | Auth Required |
 | :--- | :--- | :--- | :---: |
-| **GET** | `/api/questions` | List questions with multi-sort (`newest`, `active`, `votes`, `unanswered`), search, and tag filters | No |
-| **GET** | `/api/questions/:slugOrId` | Retrieve question detail by slug or ID with answers, comments, and current user vote | No |
-| **POST** | `/api/questions` | Create a new question (`title`, `body`, `tags`) | Yes (Dev Auth) |
-| **POST** | `/api/questions/:id/answers` | Submit an answer to a question | Yes (Dev Auth) |
-| **POST** | `/api/answers/:id/accept` | Toggle accepted status on an answer (question author only) | Yes (Dev Auth) |
-| **PUT** | `/api/votes` | Cast, flip, or withdraw a vote on a Question or Answer (`targetType`, `targetId`, `value`) | Yes (Dev Auth) |
-| **POST** | `/api/comments` | Add a comment to a Question or Answer (`targetType`, `targetId`, `body`) | Yes (Dev Auth) |
-| **GET** | `/api/tags` | Retrieve tag taxonomy with aggregated question counts | No |
-| **GET** | `/api/users/me` | Fetch authenticated demo user profile and live reputation | Yes (Dev Auth) |
-| **GET** | `/api/users/:id/profile` | Retrieve public user profile with questions and answers | No |
-| **GET** | `/api/notifications` | List user notifications with unread badge count | Yes (Dev Auth) |
-| **PATCH** | `/api/notifications/read-all` | Mark all notifications as read | Yes (Dev Auth) |
-| **PATCH** | `/api/notifications/:id/read` | Mark an individual notification as read | Yes (Dev Auth) |
-| **POST** | `/api/flags` | Submit a moderation flag on a Question or Answer | Yes (Dev Auth) |
+| **GET** | `/health` | Server & database health status | No |
+| **POST** | `/api/auth/register` | Register a new `user` account and issue JWT | No |
+| **POST** | `/api/auth/login` | Sign in with email/password and issue JWT | No |
+| **GET** | `/api/auth/me` | Return current authenticated user | Yes (JWT) |
+| **POST** | `/api/auth/logout` | Client session sign-out endpoint | Yes (JWT) |
+| **GET** | `/api/questions` | List posts (`feed`, `sort`, `search`, `tag`, `community`, `author`, `bookmarked`, `postType`, `mediaType`, `page`/`cursor`) | Optional |
+| **GET** | `/api/questions/:slug` | Retrieve post by slug or ObjectId with answers & comments | Optional |
+| **POST** | `/api/questions` | Create a new post/question | Yes (JWT) |
+| **PUT** | `/api/questions/:id` | Update a post (author only) | Yes (JWT) |
+| **DELETE** | `/api/questions/:id` | Delete a post (author only) | Yes (JWT) |
+| **POST/DELETE** | `/api/questions/:id/bookmark` | Save or unsave a post | Yes (JWT) |
+| **POST/DELETE** | `/api/questions/:id/repost` | Repost or undo repost | Yes (JWT) |
+| **PATCH** | `/api/questions/:id/poll` | Vote on a poll option | Yes (JWT) |
+| **POST** | `/api/questions/:questionId/answers` | Submit an answer | Yes (JWT) |
+| **PUT/DELETE** | `/api/answers/:id` | Edit or delete an answer (author only) | Yes (JWT) |
+| **POST** | `/api/answers/:id/accept` | Accept an answer (question author only) | Yes (JWT) |
+| **PUT** | `/api/votes` | Upvote, downvote, or remove vote on Question or Answer | Yes (JWT) |
+| **POST/DELETE** | `/api/comments` / `/api/comments/:id` | Create or delete comments | Yes (JWT) |
+| **GET** | `/api/communities` | List communities (`isJoined` & `isAdmin` hydrated when signed in) | Optional |
+| **GET** | `/api/communities/:slug` | Retrieve a community by slug | Optional |
+| **POST** | `/api/communities` | Create a `public` community | Yes (JWT) |
+| **POST/DELETE** | `/api/communities/:slug/join` | Join or leave a community | Yes (JWT) |
+| **GET** | `/api/tags` | List aggregated tags | Optional |
+| **GET** | `/api/users/me` | Get authenticated user details and reputation metrics | Yes (JWT) |
+| **PATCH** | `/api/users/me` | Update authenticated user's `name` and `bio` | Yes (JWT) |
+| **GET** | `/api/users/suggested` | List suggested users | Optional |
+| **GET** | `/api/users/:id/profile` | Retrieve user profile stats and follow status | Optional |
+| **POST/DELETE** | `/api/users/:id/follow` | Follow or unfollow a user | Yes (JWT) |
+| **GET** | `/api/notifications` | List authenticated user's notifications with `refSlug` | Yes (JWT) |
+| **PATCH** | `/api/notifications/read-all` | Mark all notifications read | Yes (JWT) |
+| **PATCH** | `/api/notifications/:id/read` | Mark single notification read | Yes (JWT) |
+| **POST** | `/api/flags` | Report a Question or Answer | Yes (JWT) |
+| **POST** | `/api/upload` | Upload image/video attachment | Yes (JWT) |
+| **GET** | `/api/admin/stats` | Moderation overview counts | Admin JWT |
+| **GET** | `/api/admin/analytics` | Time-window analytics (`days=7\|30\|90`), daily series, IST peak hours, tags, top contributors | Admin JWT |
+| **GET** | `/api/admin/users` | Paginated users list with contribution counts & suspension status (`page`, `limit`, `search`, `role`, `status`, `sort`) | Admin JWT |
+| **PATCH** | `/api/admin/users/:id/role` | Toggle non-admin user role between `user` and `moderator` | Admin JWT |
+| **PATCH** | `/api/admin/users/:id/status` | Suspend or restore non-admin user accounts | Admin JWT |
+| **GET** | `/api/admin/communities` | Community activity summary (`membersCount`, `postCount`, `lastPostAt`) | Admin JWT |
+| **GET** | `/api/admin/questions` | Paginated admin posts list (`page`, `limit`, `search`) | Admin JWT |
+| **GET** | `/api/admin/questions/:id` | Full thread inspection details, answers, comments, and flags for admin drawer | Admin JWT |
+| **DELETE** | `/api/admin/questions/:id` | Remove post and resolve related reports | Admin JWT |
+| **GET** | `/api/admin/flags` | List user-submitted reports filtered by status | Admin JWT |
+| **PATCH** | `/api/admin/flags/:id` | Dismiss report or remove reported content | Admin JWT |
+| **GET** | `/api/admin/audit-logs` | Paginated immutable admin moderation & governance audit timeline | Admin JWT |
+
 
 ---
 
-## Design System
+## Local Demo Accounts (Development Only)
 
-The DevQuery UI is built strictly according to the design system contracts extracted from Google Stitch MCP. All design specifications, token mappings, and screen derivations are documented under [`docs/design/`](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/docs/design/):
+When running locally with `NODE_ENV=development` and `ENABLE_DEMO_AUTH=true` in `server/.env`:
+- **Member account**: `marcus.v@example.com` / `Demo@1234` (`role: "user"`)
+- **Admin account**: `developer@example.com` / `Demo@1234` (`role: "admin"`)
 
-- **[DESIGN.md](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/docs/design/DESIGN.md)**: Color tokens (Primary Indigo, Emerald Solved, Slate backgrounds), typography scale (Sora / Space Grotesk display, Inter body, Fira Code monospace), elevation shadows, border radii, and screen derivations.
-- **[UI_STANDARDS.md](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/docs/design/UI_STANDARDS.md)**: Specifications for interaction states, loading skeletons, error states, and responsive reflow.
-- **[COMPONENT_KIT.md](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/docs/design/COMPONENT_KIT.md)**: Full shadcn/ui component inventory and variant definitions.
-- **[FIDELITY_CHECKLIST.md](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/docs/design/FIDELITY_CHECKLIST.md)**: 10-rule fidelity verification audit across all 7 pages.
-- **[STITCH_SOURCE.md](file:///c:/Users/chech/OneDrive/Desktop/BEE-PROJECT/docs/design/STITCH_SOURCE.md)**: Stitch screen IDs, HTML code downloads, and lineage mappings.
+*(Quick-fill demo buttons on `/login` are compiled out of Vite production builds (`import.meta.env.DEV`). Remember to change all stored demo passwords in MongoDB before deploying publicly.)*
 
-You can also visit the live interactive component showcase directly in your browser at [`/style-guide`](http://localhost:5173/style-guide).
+---
+
+## Database Models (`server/models/`)
+
+- **User (`User.js`)**: `name`, unique lowercase `email`, hidden `passwordHash` (`select: false`), `avatarUrl`, `bio`, `role` (`user | moderator | admin`), `reputation`.
+- **Community (`Community.js`)**: `name` (max 21), unique `slug`, `description`, `topics`, `type` (`public`), `isMature`, `baseColor`, `creatorId`, `admins`, `members`, counters, `rules`.
+- **Question (`Question.js`)**: Posts/questions with `authorId`, `title`, unique `slug`, `body`, `tags`, `voteScore`, `answerCount`, `viewCount`, `acceptedAnswerId`, `status`, `postType`, `mediaType`, `mediaUrl`, `codeSnippet`, `codeLanguage`, `pollOptions`, `votedBy`, optional `communityId`, text index on `(title, body)`, and compound feed indexes.
+- **Answer (`Answer.js`)**: `questionId`, `authorId`, `body`, `voteScore`, `isAccepted`.
+- **Comment (`Comment.js`)**: Polymorphic `targetType` (`Question | Answer`), `targetId`, `authorId`, `body`.
+- **Vote (`Vote.js`)**: `userId`, `targetType` (`Question | Answer`), `targetId`, `value` (`1 | -1`), unique index on `(userId, targetType, targetId)`.
+- **Bookmark (`Bookmark.js`)**: `userId`, `questionId`, unique index on `(userId, questionId)`.
+- **Repost (`Repost.js`)**: `userId`, `questionId`, unique index on `(userId, questionId)`.
+- **Follow (`Follow.js`)**: `followerId`, `followeeId`, unique index on `(followerId, followeeId)`.
+- **Flag (`Flag.js`)**: User reports with `targetType` (`Question | Answer`), `targetId`, `reportedBy`, `reason`, `details`, `status` (`pending | resolved | dismissed`).
+- **Notification (`Notification.js`)**: `userId`, `type` (`answer | comment | accept | vote`), `refId`, `refModel`, `message`, `isRead`.
+
+---
+
+## API Request Flow
+
+1. **Client (`client/src/api/axios.js` & `client/src/store/useAuthStore.js`)**: Requests target `VITE_API_URL || '/api'` (proxied by Vite in dev to `http://127.0.0.1:5000`). The request interceptor attaches `Authorization: Bearer <devask_token>`; the response interceptor clears stale tokens and dispatches `auth:unauthorized` on unexpected `401` responses.
+2. **Auth & Role Guards (`server/middleware/auth.js`)**:
+   - `optionalAuth`: Attaches `req.user` when a valid JWT is present while allowing anonymous browsing (`req.user = null`) on public feeds and detail reads.
+   - `requireAuth`: Blocks unauthenticated requests with `401` on mutations, bookmarks, notifications, and private endpoints.
+   - `requireAdmin`: Enforces `req.user.role === 'admin'` (`403` otherwise) on `/api/admin/*`.
+3. **Persistence & Responses (`server/routes/*.js`)**: Express handlers validate payloads, update MongoDB via Mongoose models with compound unique indexes and counter updates, and hydrate per-user fields (`myVote`, `isBookmarked`, `isJoined`, notification `refSlug`) cleanly on read endpoints.

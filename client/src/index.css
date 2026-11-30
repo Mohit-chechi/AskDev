@@ -39,6 +39,40 @@
     --radius: 0.5rem;
   }
 
+  .dark {
+    --background: 222 49% 7%;       /* #090e1a Deep Obsidian Canvas */
+    --foreground: 210 40% 96%;      /* #f1f5f9 */
+
+    --card: 221 39% 11%;            /* #111827 Elevated Card Surface */
+    --card-foreground: 210 40% 96%;
+
+    --popover: 221 39% 12%;
+    --popover-foreground: 210 40% 96%;
+
+    --primary: 239 84% 69%;         /* #6b72ff Soft Indigo */
+    --primary-hover: 239 84% 62%;
+    --primary-subtle: 235 45% 18%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 160 84% 43%;       /* #11c589 AskDev Emerald */
+    --secondary-subtle: 162 46% 14%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 219 36% 16%;           /* #1a2438 */
+    --muted-foreground: 215 20% 65%;/* #94a3b8 */
+
+    --accent: 230 42% 18%;
+    --accent-foreground: 228 96% 82%;
+
+    --destructive: 0 84% 62%;
+    --destructive-subtle: 0 52% 16%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 218 33% 19%;          /* #202d42 */
+    --input: 218 33% 21%;
+    --ring: 160 84% 43%;
+  }
+
   * {
     @apply border-border;
   }
@@ -47,6 +81,10 @@
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
     overscroll-behavior: none;
+  }
+
+  html.dark {
+    scrollbar-color: #334155 #090e1a;
   }
 }
 
@@ -231,4 +269,311 @@ pre code.hljs {
   font-size: 11.5px;
   line-height: 1.6;
 }
+
+/* ============================================================================
+   AskDev Unified Dark Theme Surface & Token Layer
+   Ensures cohesive contrast across pages and locked shell components
+   ============================================================================ */
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80 {
+  background-color: #111827 !important;
+}
+
+html.dark header.bg-white\/95,
+html.dark header.bg-white\/90 {
+  background-color: rgba(15, 23, 42, 0.92) !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/90,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/60 {
+  background-color: #162032 !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/90,
+html.dark .bg-slate-100\/80,
+html.dark .bg-slate-100\/60 {
+  background-color: #1b273b !important;
+}
+
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/60 {
+  background-color: #24334a !important;
+}
+
+/* Preserve primary buttons & avatars inside dark CreateCommunityWizard modal */
+html.dark .bg-\[\#121418\] .bg-white,
+html.dark .bg-\[\#161a20\] .bg-white {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Elevate primary dark action buttons cleanly in dark mode */
+html.dark button.bg-slate-900,
+html.dark a.bg-slate-900 {
+  background-color: #1e293b !important;
+  border: 1px solid #334155 !important;
+}
+
+html.dark button.bg-slate-900:hover,
+html.dark a.bg-slate-900:hover {
+  background-color: #29374e !important;
+}
+
+/* Typography inks */
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .bg-\[\#121418\] .text-slate-900,
+html.dark .bg-\[\#161a20\] .text-slate-900 {
+  color: #0f172a !important;
+}
+
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-slate-400 {
+  color: #7b8ba5 !important;
+}
+
+html.dark .text-slate-300 {
+  color: #475569 !important;
+}
+
+html.dark .bg-slate-950 .text-slate-300,
+html.dark .bg-slate-950 .text-slate-400,
+html.dark .bg-slate-900 .text-slate-300,
+html.dark .bg-slate-900 .text-slate-400 {
+  color: #cbd5e1 !important;
+}
+
+/* Borders & Dividers */
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/70,
+html.dark .border-slate-300,
+html.dark .border-slate-300\/80 {
+  border-color: #213047 !important;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-100\/80 {
+  border-color: #1b273b !important;
+}
+
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e2a3e !important;
+}
+
+html.dark .ring-white {
+  --tw-ring-color: #111827 !important;
+}
+
+html.dark .ring-slate-200\/90 {
+  --tw-ring-color: #26354d !important;
+}
+
+/* Semantic Pastel Badges & Alerts adapted for Dark Mode */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/90,
+html.dark .bg-emerald-50\/80,
+html.dark .bg-emerald-50\/60,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/20,
+html.dark .bg-emerald-100,
+html.dark .bg-emerald-100\/90 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/80,
+html.dark .border-emerald-200\/50 {
+  border-color: rgba(16, 185, 129, 0.32) !important;
+}
+
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/90,
+html.dark .bg-indigo-50\/50,
+html.dark .bg-indigo-100 {
+  background-color: rgba(99, 102, 241, 0.16) !important;
+}
+
+html.dark .text-indigo-800,
+html.dark .text-indigo-700 {
+  color: #a5b4fc !important;
+}
+
+html.dark .border-indigo-200,
+html.dark .border-indigo-200\/80,
+html.dark .border-indigo-200\/50,
+html.dark .border-indigo-100,
+html.dark .border-indigo-100\/90 {
+  border-color: rgba(99, 102, 241, 0.32) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/90,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-200\/90 {
+  border-color: rgba(245, 158, 11, 0.32) !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/80,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.15) !important;
+}
+
+html.dark .text-rose-800,
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+  color: #fda4af !important;
+}
+
+html.dark .border-rose-200,
+html.dark .border-rose-200\/80,
+html.dark .border-rose-300 {
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+html.dark .bg-sky-50,
+html.dark .bg-blue-50,
+html.dark .bg-purple-50,
+html.dark .bg-orange-50 {
+  background-color: rgba(56, 189, 248, 0.13) !important;
+}
+
+html.dark .text-sky-700,
+html.dark .text-blue-700,
+html.dark .text-purple-700,
+html.dark .text-orange-800 {
+  color: #bae6fd !important;
+}
+
+html.dark .border-sky-200,
+html.dark .border-blue-200,
+html.dark .border-purple-200,
+html.dark .border-orange-200 {
+  border-color: rgba(56, 189, 248, 0.3) !important;
+}
+
+/* Interactive hovers */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/70:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-100\/90:hover,
+html.dark .hover\:bg-slate-100\/80:hover,
+html.dark .hover\:bg-slate-200:hover,
+html.dark .hover\:bg-slate-200\/60:hover,
+html.dark .hover\:bg-white:hover {
+  background-color: #1f2b3f !important;
+}
+
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-slate-800:hover,
+html.dark .hover\:text-slate-700:hover {
+  color: #f8fafc !important;
+}
+
+html.dark .hover\:border-slate-300:hover,
+html.dark .hover\:border-slate-400:hover {
+  border-color: #354766 !important;
+}
+
+/* Form controls */
+html.dark input:not([type='checkbox']):not([type='radio']),
+html.dark textarea,
+html.dark select {
+  color: #f1f5f9;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+html.dark .focus\:bg-white:focus,
+html.dark .focus-within\:bg-white:focus-within {
+  background-color: #0f172a !important;
+}
+
+/* Cards & Elevation */
+html.dark .shadow-card,
+html.dark .shadow-sm {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -8px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.dark .shadow-xl,
+html.dark .shadow-2xl {
+  --tw-shadow-color: rgba(0, 0, 0, 0.65);
+  box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.dark .feed-card:hover {
+  border-color: rgba(16, 185, 129, 0.42);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 14px 30px -8px rgba(16, 185, 129, 0.12);
+}
+
+/* Keep prose markdown crisp in dark mode */
+html.dark .prose {
+  color: #cbd5e1;
+}
+
+html.dark .prose h1,
+html.dark .prose h2,
+html.dark .prose h3,
+html.dark .prose h4,
+html.dark .prose strong {
+  color: #f8fafc;
+}
+
+html.dark .prose a {
+  color: #6ee7b7;
+}
+
+html.dark .prose code:not(pre code) {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+html.dark .prose blockquote {
+  background-color: rgba(30, 41, 59, 0.6);
+  border-left-color: #10b981;
+  color: #cbd5e1;
+}
+
 

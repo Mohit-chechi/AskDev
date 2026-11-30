@@ -1,5 +1,6 @@
 import express from 'express';
 import Community from '../models/Community.js';
+import { optionalAuth, requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -17,7 +18,7 @@ function slugify(text) {
 }
 
 // 1. GET /api/communities - List all communities
-router.get('/', async (req, res) => {
+router.get('/', optionalAuth, async (req, res) => {
   try {
     const communities = await Community.find()
       .sort({ createdAt: -1 })
@@ -28,6 +29,7 @@ router.get('/', async (req, res) => {
       ...comm,
       isAdmin: req.user ? comm.admins?.some((id) => id.toString() === req.user._id.toString()) : false,
       isCreator: req.user ? comm.creatorId?._id?.toString() === req.user._id.toString() : false,
+      isJoined: req.user ? comm.members?.some((id) => id.toString() === req.user._id.toString()) : false,
     }));
 
     res.json({ communities: formatted });
@@ -38,7 +40,7 @@ router.get('/', async (req, res) => {
 });
 
 // 2. GET /api/communities/:slug - Get single community by slug
-router.get('/:slug', async (req, res) => {
+router.get('/:slug', optionalAuth, async (req, res) => {
   try {
     const rawSlug = req.params.slug.toLowerCase().replace(/^r\//, '').replace(/^c\//, '');
     const community = await Community.findOne({ slug: rawSlug })
@@ -55,10 +57,15 @@ router.get('/:slug', async (req, res) => {
         (community.creatorId?._id || community.creatorId)?.toString() === req.user._id.toString()
       : false;
 
+    const isJoined = req.user
+      ? community.members?.some((m) => (m._id || m).toString() === req.user._id.toString())
+      : false;
+
     res.json({
       community: {
         ...community,
         isAdmin,
+        isJoined,
       },
     });
   } catch (error) {
@@ -68,7 +75,7 @@ router.get('/:slug', async (req, res) => {
 });
 
 // 3. POST /api/communities - Create community
-router.post('/', async (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   try {
     const { name, description, topics, type, isMature, baseColor } = req.body;
 
@@ -77,6 +84,10 @@ router.post('/', async (req, res) => {
     }
     if (!description || !description.trim()) {
       return res.status(400).json({ error: 'Community description is required' });
+    }
+
+    if (type && type !== 'public') {
+      return res.status(400).json({ error: 'Only public communities are supported.' });
     }
 
     const cleanName = name.trim().replace(/^r\//, '').replace(/^c\//, '');
@@ -93,7 +104,7 @@ router.post('/', async (req, res) => {
       slug,
       description: description.trim(),
       topics: Array.isArray(topics) ? topics : [],
-      type: ['public', 'restricted', 'private'].includes(type) ? type : 'public',
+      type: 'public',
       isMature: Boolean(isMature),
       baseColor: baseColor || '#eab308',
       creatorId: req.user._id,
@@ -113,11 +124,68 @@ router.post('/', async (req, res) => {
         ...community.toObject(),
         isAdmin: true,
         isCreator: true,
+        isJoined: true,
       },
     });
   } catch (error) {
     console.error('[POST /api/communities] Error:', error);
     res.status(500).json({ error: error.message || 'Failed to create community' });
+  }
+});
+
+// 4. POST /api/communities/:slug/join - Persist community membership
+router.post('/:slug/join', requireAuth, async (req, res) => {
+  try {
+    const rawSlug = req.params.slug.toLowerCase().replace(/^r\//, '').replace(/^c\//, '');
+    const updated = await Community.findOneAndUpdate(
+      { slug: rawSlug },
+      { $addToSet: { members: req.user._id } },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ error: 'Community not found' });
+    }
+
+    updated.membersCount = updated.members.length;
+    await updated.save();
+
+    res.json({
+      message: `Joined r/${updated.name}`,
+      isJoined: true,
+      membersCount: updated.membersCount,
+    });
+  } catch (error) {
+    console.error('[POST /api/communities/:slug/join] Error:', error);
+    res.status(500).json({ error: 'Failed to join community' });
+  }
+});
+
+// 5. DELETE /api/communities/:slug/join - Leave community
+router.delete('/:slug/join', requireAuth, async (req, res) => {
+  try {
+    const rawSlug = req.params.slug.toLowerCase().replace(/^r\//, '').replace(/^c\//, '');
+    const updated = await Community.findOneAndUpdate(
+      { slug: rawSlug },
+      { $pull: { members: req.user._id } },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ error: 'Community not found' });
+    }
+
+    updated.membersCount = updated.members.length;
+    await updated.save();
+
+    res.json({
+      message: `Left r/${updated.name}`,
+      isJoined: false,
+      membersCount: updated.membersCount,
+    });
+  } catch (error) {
+    console.error('[DELETE /api/communities/:slug/join] Error:', error);
+    res.status(500).json({ error: 'Failed to leave community' });
   }
 });
 

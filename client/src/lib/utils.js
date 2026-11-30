@@ -31,3 +31,19 @@ export function formatMetric(num) {
   if (Math.abs(num) >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
   return String(num);
 }
+
+// Resolve uploaded media URLs against the configured API origin when frontend & backend live on separate hosts
+export function resolveMediaUrl(url) {
+  if (!url) return '';
+  const trimmed = String(url).trim();
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/uploads/')) {
+    const apiBase = import.meta.env.VITE_API_URL || '';
+    const origin = apiBase.replace(/\/api\/?$/, '').replace(/\/$/, '');
+    if (origin && /^https?:/i.test(origin)) {
+      return `${origin}${trimmed}`;
+    }
+    return trimmed;
+  }
+  return trimmed.startsWith('/') ? trimmed : '';
+}

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import api from '@/api/axios';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useAuthModalStore } from '@/store/useAuthModalStore';
 import { Button } from '@/components/ui/Button';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
 import { toast } from '@/components/ui/Toaster';
@@ -21,7 +22,10 @@ import { formatRelativeTime, cn } from '@/lib/utils';
 
 export function NotificationsCenter() {
   const navigate = useNavigate();
+  const { openAuthModal } = useAuthModalStore();
   const {
+    user,
+    isLoading: authLoading,
     notifications,
     unreadCount,
     fetchNotifications,
@@ -50,12 +54,11 @@ export function NotificationsCenter() {
     if (!notif.isRead) {
       await markNotificationRead(notif._id);
     }
-    // Navigate if target reference exists
-    if (notif.refId) {
-      // If we don't have direct slug, navigate to question if refModel is Question or home
-      if (notif.refModel === 'Question') {
-        navigate(`/questions/${notif.refId}`);
-      }
+    const target = notif.refSlug || notif.refId;
+    if (target) {
+      navigate(`/questions/${target}`);
+    } else {
+      toast.info('Original post not found or may have been deleted');
     }
   };
 
@@ -165,7 +168,28 @@ export function NotificationsCenter() {
 
       {/* Notifications List */}
       <div className="space-y-2.5">
-        {loading ? (
+        {!authLoading && !user ? (
+          <div className="p-12 text-center bg-white border border-slate-200/80 rounded-2xl shadow-2xs space-y-3">
+            <div className="w-12 h-12 mx-auto rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600">
+              <Bell className="w-6 h-6" />
+            </div>
+            <h3 className="font-display font-bold text-slate-800 text-base">
+              Sign in to view notifications
+            </h3>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              Notifications are private to your account. Sign in to view replies and activity.
+            </p>
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => openAuthModal({ mode: 'login', reason: 'Sign in to view your notifications.' })}
+                className="inline-flex items-center px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer"
+              >
+                Sign In
+              </button>
+            </div>
+          </div>
+        ) : loading ? (
           Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="p-4 bg-white border border-slate-200/80 rounded-xl space-y-2">
               <SkeletonLoader className="h-4 w-3/4 rounded" />
