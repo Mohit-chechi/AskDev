@@ -86,9 +86,6 @@ Once answers arrive via `POST /api/questions/:questionId/answers`, only the orig
 2. **Idempotent Toggle-Off:** If `answer.isAccepted` is already `true`, clears `isAccepted = false` and `question.acceptedAnswerId = null`, rolling back reputation (`-15` answer author, `-2` asker).
 3. **Switch / Initial Accept:** Unmarks any previously accepted answer (deducting its `-15` bonus), marks `answer.isAccepted = true` and `question.acceptedAnswerId = answer._id`, applies [server/constants/reputation.js](server/constants/reputation.js) deltas (`ACCEPT_ANSWER_AUTHOR: 15`, `ACCEPT_ANSWER_ASKER: 2`), and triggers an `'accept'` `Notification`.
 
-### 5.2 Deterministic Top-Pinning
-- **Backend Sort:** `GET /api/questions/:slug` sorts answers by `{ isAccepted: -1, voteScore: -1, createdAt: 1 }`, keeping the accepted answer pinned first regardless of vote score.
-- **Frontend Rendering:** `QuestionDetail.jsx` (`sortedAnswers` + `handleToggleAccept`) mirrors this ordering and highlights the pinned card with an emerald border, left gradient accent, **Accepted Solution** badge, and **Solved** header pill (`hasAccepted`).
 
 ---
 
