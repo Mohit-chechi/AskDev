@@ -2,6 +2,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 import { requireAuth, signToken } from '../middleware/auth.js';
+import { authLimiter } from '../middleware/rateLimiter.js';
 import { validateAvatarUrl } from '../utils/avatar.js';
 
 const router = express.Router();
@@ -14,7 +15,7 @@ function sanitizeUser(userDoc) {
 }
 
 // POST /api/auth/register - Always creates a standard 'user' account
-router.post('/register', async (req, res) => {
+router.post('/register', authLimiter, async (req, res) => {
   try {
     const { name, email, password, bio, avatarUrl } = req.body;
 
@@ -69,7 +70,7 @@ router.post('/register', async (req, res) => {
 });
 
 // POST /api/auth/login - Authenticate with email & password
-router.post('/login', async (req, res) => {
+router.post('/login', authLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
