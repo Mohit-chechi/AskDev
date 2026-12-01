@@ -106,3 +106,8 @@ Once a question is validated, attributed via JWT, indexed for weighted search, a
 | `/api/questions/:slug` | `GET` | `optionalAuth` | Thread detail with pinned answers |
 | `/api/questions/:id/poll` | `PATCH` | `requireAuth` | Record single vote per user on polls |
 | `/api/answers/:id/accept` | `POST` | `requireAuth` | Asker-only accept or unaccept toggle |
+
+## 9. Question Schema Reference
+- **Identity & Routing:** `authorId` (JWT-bound `User` ref), `title` (max `150` chars), `slug` (unique lowercase).
+- **Format & Media:** `postType`, `mediaType`, `mediaUrl`, `codeSnippet`, `codeLanguage`.
+- **Polls & Resolution:** `pollOptions` (`text`, `votes`), `votedBy` (`userId`, `optionIndex`), `acceptedAnswerId`, `status` (`open` / `closed`).
