@@ -30,3 +30,12 @@ I implemented the Express auth routes and JWT middleware backing every account o
 - **Secure Login (`POST /api/auth/login` in `server/routes/auth.js`):** Lowercases email, explicitly loads `+passwordHash`, verifies credentials, and rejects suspended users (`user.isSuspended`) with `403 Forbidden` and any `suspendedReason`. Every response runs through `sanitizeUser()` to strip `passwordHash` and `__v`.
 - **Stateless JWT Middleware (`server/middleware/auth.js`):** `getJwtSecret()` enforces a real `JWT_SECRET` (rejecting `'replace-with-strong-random-secret'`). `signToken(user)` issues `{ userId, role }` tokens expiring in 7 days (`expiresIn: '7d'`). `requireAuth`, `optionalAuth`, and `requireAdmin` validate Bearer tokens, verify database user existence, and block suspended accounts.
 - **Client Interceptors (`client/src/api/axios.js` & `useAuthStore.js`):** Axios attaches `Authorization: Bearer <token>` from `localStorage` (`devask_token`) on outgoing requests and catches `401` responses on protected endpoints to clear the token and dispatch `'auth:unauthorized'`, logging the client out cleanly.
+
+## 4. Password Scrambling & Credential Hygiene
+
+Plaintext passwords are never stored or leaked anywhere in AskDev:
+
+- **Salted Bcrypt Hashing:** On registration (`server/routes/auth.js`), passwords are scrambled using `bcryptjs` via `bcrypt.hash(String(password), 10)` (10 salt rounds) before saving `passwordHash`.
+- **Hidden Schema Projection (`server/models/User.js`):** `passwordHash` carries `select: false`, preventing ordinary queries from returning hashes unless login explicitly opts in with `.select('+passwordHash')`.
+- **Anti-Enumeration Verification:** Login checks credentials with `bcrypt.compare()` and returns an identical generic `401` (*"Invalid email or password"*) for both unknown emails and wrong passwords.
+- **Safe Demo Seeding (`server/utils/authSeed.js`):** When `ENABLE_DEMO_AUTH === 'true'` outside production, `ensureSeededPasswords()` hashes demo account passwords with bcrypt (`10` rounds).
