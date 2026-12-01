@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Notification from '../models/Notification.js';
 import Question from '../models/Question.js';
 import Answer from '../models/Answer.js';
@@ -81,6 +82,9 @@ router.patch('/read-all', async (req, res) => {
 router.patch('/:id/read', async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ error: 'Invalid notification ID' });
+    }
 
     const notification = await Notification.findOne({
       _id: id,

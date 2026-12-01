@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Flag from '../models/Flag.js';
 import Question from '../models/Question.js';
 import Answer from '../models/Answer.js';
@@ -18,6 +19,9 @@ router.post('/', async (req, res) => {
     }
     if (!targetId) {
       return res.status(400).json({ error: 'targetId is required' });
+    }
+    if (!mongoose.Types.ObjectId.isValid(targetId)) {
+      return res.status(400).json({ error: 'Invalid targetId format' });
     }
 
     const TargetModel = targetType === 'Question' ? Question : Answer;
