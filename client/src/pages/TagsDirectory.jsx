@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Tag as TagIcon, Hash, Layers, HelpCircle, ArrowRight } from 'lucide-react';
+import { Search, Tag as TagIcon, Hash, Layers, HelpCircle, ArrowRight, X } from 'lucide-react';
 import api from '@/api/axios';
 import { TagChip } from '@/components/ui/TagChip';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
@@ -81,9 +81,23 @@ export function TagsDirectory() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && search) setSearch('');
+              }}
+              aria-label="Filter tags by name or concept"
               placeholder="Filter by tag name or concept..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-2xs"
+              className="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-2xs"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label="Clear tag filter"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-md cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <div className="text-xs font-mono text-slate-500 flex items-center gap-2">
@@ -139,8 +153,16 @@ export function TagsDirectory() {
             return (
               <div
                 key={tagName}
-                onClick={() => navigate(`/?tag=${tagName}`)}
-                className="group relative bg-white hover:bg-slate-50/50 border border-slate-200/80 hover:border-indigo-300 rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 shadow-2xs hover:shadow-xs cursor-pointer"
+                role="button"
+                tabIndex={0}
+                onClick={() => navigate(`/?tag=${encodeURIComponent(tagName)}`)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(`/?tag=${encodeURIComponent(tagName)}`);
+                  }
+                }}
+                className="group relative bg-white hover:bg-slate-50/50 border border-slate-200/80 hover:border-indigo-300 rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 shadow-2xs hover:shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
