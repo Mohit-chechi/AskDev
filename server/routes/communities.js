@@ -91,6 +91,12 @@ router.post('/', requireAuth, async (req, res) => {
     }
 
     const cleanName = name.trim().replace(/^r\//, '').replace(/^c\//, '');
+    if (cleanName.length < 3 || cleanName.length > 21) {
+      return res.status(400).json({ error: 'Community name must be between 3 and 21 characters' });
+    }
+    if (description.trim().length > 500) {
+      return res.status(400).json({ error: 'Community description cannot exceed 500 characters' });
+    }
     const slug = slugify(cleanName);
 
     // Check slug collision
