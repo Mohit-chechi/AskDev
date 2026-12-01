@@ -66,7 +66,7 @@ const isDemoAuthEnabled = () =>
   process.env.NODE_ENV !== 'production' && process.env.ENABLE_DEMO_AUTH === 'true';
 
 // Basic Health Check (Unauthenticated)
-app.get('/health', (req, res) => {
+const sendHealthResponse = (req, res) => {
   const isDbConnected = mongoose.connection.readyState === 1;
   res.json({
     status: isDbConnected ? 'healthy' : 'degraded',
@@ -75,7 +75,10 @@ app.get('/health', (req, res) => {
     authMode: 'jwt',
     demoAuthEnabled: isDemoAuthEnabled(),
   });
-});
+};
+
+app.get('/health', sendHealthResponse);
+app.get('/api/health', sendHealthResponse);
 
 // Mount All API Routes
 app.use('/api/auth', authRouter);
@@ -106,6 +109,11 @@ if (fs.existsSync(clientDist)) {
     res.sendFile(path.join(clientDist, 'index.html'));
   });
 }
+
+// API 404 Fallback
+app.use('/api/*', (req, res) => {
+  res.status(404).json({ error: `API route not found: ${req.method} ${req.originalUrl}` });
+});
 
 // Global Error Handler
 app.use((err, req, res, next) => {
