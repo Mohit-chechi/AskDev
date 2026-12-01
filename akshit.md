@@ -129,3 +129,6 @@ Once a question is validated, attributed via JWT, indexed for weighted search, a
 ## 13. Answer Acceptance Reputation Rules
 - **On Accept:** Awards `+15` (`ACCEPT_ANSWER_AUTHOR`) to the answer author and `+2` (`ACCEPT_ANSWER_ASKER`) to the question author.
 - **On Unaccept or Switch:** Deducts prior acceptance bonuses atomically and sends an `accept` notification on new acceptance.
+
+## 14. Rate Limiting & Abuse Protection
+- **Mutation Limiter:** `mutationLimiter` (`server/middleware/rateLimiter.js`) enforces a `15`-minute window with a `100`-request IP cap across `POST /api/questions` and `POST /api/answers/:id/accept`.
