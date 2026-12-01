@@ -116,3 +116,7 @@ Once a question is validated, attributed via JWT, indexed for weighted search, a
 - **Storage Engine:** `multer.diskStorage` writing sanitized filenames to `server/uploads/`.
 - **Payload Limit:** `25 MB` (`25 * 1024 * 1024` bytes) enforced in `server/routes/upload.js`.
 - **MIME Classification:** `deriveMediaType` maps uploads to `gif`, `image`, `video`, or `doc`.
+
+## 11. Authentication & Authorization Guards
+- **JWT Verification:** `requireAuth` extracts the Bearer token, calls `jwt.verify`, and loads `User` from MongoDB.
+- **Error Responses:** Returns `401` on missing/expired/invalid tokens and `403` on `isSuspended` accounts or non-asker answer acceptance.
