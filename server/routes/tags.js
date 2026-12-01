@@ -12,23 +12,7 @@ router.get('/', async (req, res) => {
 
     const pipeline = [{ $unwind: '$tags' }];
     if (rawQuery) {
-      const escaped = rawQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\    const tags = await Question.aggregate([
-      { $unwind: '$tags' },
-      {
-        $group: {
-          _id: '$tags',
-          count: { $sum: 1 }
-        }
-      },
-      { $sort: { count: -1, _id: 1 } },
-      {
-        $project: {
-          _id: 0,
-          tag: '$_id',
-          count: 1
-        }
-      }
-    ]);');
+      const escaped = rawQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       pipeline.push({ $match: { tags: { $regex: escaped, $options: 'i' } } });
     }
     pipeline.push(
@@ -39,7 +23,6 @@ router.get('/', async (req, res) => {
     );
 
     const tags = await Question.aggregate(pipeline);
-
     res.json({ tags });
   } catch (error) {
     console.error('[Tags GET /] Error:', error);
