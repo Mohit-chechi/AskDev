@@ -120,3 +120,8 @@ Once a question is validated, attributed via JWT, indexed for weighted search, a
 ## 11. Authentication & Authorization Guards
 - **JWT Verification:** `requireAuth` extracts the Bearer token, calls `jwt.verify`, and loads `User` from MongoDB.
 - **Error Responses:** Returns `401` on missing/expired/invalid tokens and `403` on `isSuspended` accounts or non-asker answer acceptance.
+
+## 12. Search & Feed Index Breakdown
+- **Weighted Text Index:** `{ title: "text", body: "text" }` with `{ weights: { title: 3, body: 1 } }`.
+- **Relevance Sort:** `GET /api/questions?search=...` projects `{ score: { $meta: "textScore" } }` and sorts by `textScore` then `createdAt: -1`.
+- **Compound Feed Indexes:** `{ status: 1, createdAt: -1 }`, `{ status: 1, voteScore: -1 }`, and `{ status: 1, answerCount: 1 }`.
