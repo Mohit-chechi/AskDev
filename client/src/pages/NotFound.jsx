@@ -95,10 +95,11 @@ export function NotFound() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search questions or error codes"
             placeholder="Search questions or error codes..."
             className="w-full px-3 py-1.5 bg-transparent text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 border-none focus:outline-none"
           />
-          <Button type="submit" size="sm" variant="secondary" className="text-xs shrink-0 px-3">
+          <Button type="submit" size="sm" variant="secondary" disabled={!query.trim()} className="text-xs shrink-0 px-3">
             Search
           </Button>
         </form>
@@ -122,7 +123,7 @@ export function NotFound() {
             {POPULAR_TAGS.map((tag) => (
               <Link
                 key={tag}
-                to={`/?tag=${tag}`}
+                to={`/?tag=${encodeURIComponent(tag)}`}
                 className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/70 rounded-md text-xs font-mono transition-colors"
               >
                 <span className="text-slate-400">#</span>
