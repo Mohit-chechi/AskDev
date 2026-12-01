@@ -13,3 +13,11 @@ Once login or registration completes and session state is hydrated, my module ha
 AskDev uses a browse-first guest model: visitors can read threads, discussions, communities, tags, and profiles without hitting a login wall, while write or social actions require an account. Instead of forcing jarring redirects that break reading context, I implemented a global **Guest Popup (`AuthModal`)** driven by Zustand.
 
 - **Modal State Store (`client/src/store/useAuthModalStore.js`):** `useAuthModalStore` manages `isOpen`, `mode` (`'login'` or `'register'`), a contextual `reason` banner, and an optional `redirectTo` path. Any component can invoke `openAuthModal({ mode, reason, redirectTo })` whenever a guest triggers a protected action.
+- **Platform-Wide Triggers:** Guest popups are integrated across the UI:
+  - **Navbar (`Navbar.jsx`) & Notification Bell (`NotificationBell.jsx`):** Clicking **Sign In** opens the modal directly; clicking **+ Create** as a guest opens it with `redirectTo: '/ask'`.
+  - **Feed & Threads (`PostCard.jsx`, `PostMedia.jsx`, `QuestionDetail.jsx`, `QuestionsFeed.jsx`, `AskQuestion.jsx`):** Voting, poll voting, answering, commenting, bookmarking, reposting, following, and reporting all surface tailored prompts explaining why sign-in is needed.
+  - **Communities & Profiles (`CommunitiesHub.jsx`, `CommunityDetail.jsx`, `UserProfile.jsx`, `BookmarksPage.jsx`, `NotificationsCenter.jsx`):** Joining communities or opening personal pages opens contextual sign-in/register prompts.
+  - **Global Community Creation Guard (`App.jsx`):** A capture-phase listener intercepts *"Start a community"*, *"Create guild"*, and *"Propose new collective"* clicks when unauthenticated, prompting sign-in before launching the creation wizard.
+- **Modal UX (`client/src/components/auth/AuthModal.jsx`):** Uses `role="dialog"` and `aria-modal="true"`, supports `Escape` and backdrop dismissal, toggles cleanly between **Sign In** and **Create Account**, resets errors and password inputs on open or tab switch, and provides a password visibility toggle.
+
+For direct access, I also built standalone `/login` (`LoginPage.jsx`) and `/register` (`RegisterPage.jsx`) pages rendered in a distraction-free centered shell inside `App.jsx`.
