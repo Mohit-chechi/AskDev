@@ -21,3 +21,10 @@ AskDev uses a browse-first guest model: visitors can read threads, discussions, 
 - **Modal UX (`client/src/components/auth/AuthModal.jsx`):** Uses `role="dialog"` and `aria-modal="true"`, supports `Escape` and backdrop dismissal, toggles cleanly between **Sign In** and **Create Account**, resets errors and password inputs on open or tab switch, and provides a password visibility toggle.
 
 For direct access, I also built standalone `/login` (`LoginPage.jsx`) and `/register` (`RegisterPage.jsx`) pages rendered in a distraction-free centered shell inside `App.jsx`.
+
+## 3. Secure Login, Registration & Session Management
+
+I implemented the Express auth routes and JWT middleware backing every account operation:
+
+- **Hardened Registration (`POST /api/auth/register` in `server/routes/auth.js`):** Validates `name` (min 2 trimmed characters), `email` (trimmed, lowercased, regex-validated), `password` (min 6 characters), optional `bio` (max 300 characters), and `avatarUrl`. Duplicate emails (including MongoDB `11000` errors) return `409 Conflict`. Server-side registration strictly forces `role: 'user'` and `reputation: 1` to prevent privilege escalation.
+- **Secure Login (`POST /api/auth/login` in `server/routes/auth.js`):** Lowercases email, explicitly loads `+passwordHash`, verifies credentials, and rejects suspended users (`user.isSuspended`) with `403 Forbidden` and any `suspendedReason`. Every response runs through `sanitizeUser()` to strip `passwordHash` and `__v`.
