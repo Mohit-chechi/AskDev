@@ -96,3 +96,13 @@ Once a question is validated, attributed via JWT, indexed for weighted search, a
 ## 7. Contributor & Module Scope
 - **GitHub:** `a-gk-190`
 - **Core Files:** `Question.js`, `Answer.js`, `questions.js`, `answers.js`, `upload.js`, `slug.js`
+
+## 8. Owned API Endpoints
+| Endpoint | Method | Auth | Purpose |
+| :--- | :--- | :--- | :--- |
+| `/api/upload` | `POST` | `requireAuth` | Upload media up to 25 MB |
+| `/api/questions` | `POST` | `requireAuth` | Create question, code, media, or poll |
+| `/api/questions` | `GET` | `optionalAuth` | Feed list and weighted `$text` search |
+| `/api/questions/:slug` | `GET` | `optionalAuth` | Thread detail with pinned answers |
+| `/api/questions/:id/poll` | `PATCH` | `requireAuth` | Record single vote per user on polls |
+| `/api/answers/:id/accept` | `POST` | `requireAuth` | Asker-only accept or unaccept toggle |
