@@ -132,3 +132,7 @@ Once a question is validated, attributed via JWT, indexed for weighted search, a
 
 ## 14. Rate Limiting & Abuse Protection
 - **Mutation Limiter:** `mutationLimiter` (`server/middleware/rateLimiter.js`) enforces a `15`-minute window with a `100`-request IP cap across `POST /api/questions` and `POST /api/answers/:id/accept`.
+
+## 15. Verification Commands
+- **Server Smoke Tests:** `npm --prefix server test`
+- **Client Production Build:** `npm --prefix client run build`
