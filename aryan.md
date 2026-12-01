@@ -54,3 +54,11 @@ To protect auth endpoints against brute-force guessing and registration spam, I 
 
 - **IP Rate Limiter (`server/middleware/rateLimiter.js`):** Built with `express-rate-limit`, `authLimiter` wraps `POST /api/auth/login` and `POST /api/auth/register` with a **15-minute window** (`windowMs: 15 * 60 * 1000`) capped at **30 requests per IP** (`1000` in `NODE_ENV === 'test'`). Exceeding the cap returns HTTP `429` with `RateLimit-*` headers and *"Too many authentication attempts from this IP, please try again after 15 minutes."* A companion `mutationLimiter` caps write endpoints at 100 requests per 15 minutes.
 - **UI Submission Lock:** All login and registration forms guard against double-clicks using a `submitting` state lock.
+
+## 7. Handoff Once the User Is Signed In
+
+Once `login()` or `register()` succeeds in `useAuthStore.js`, my layer performs a clean handoff:
+
+1. **Session & Notification Hydration:** Persists the JWT to `localStorage` (`devask_token`), updates Zustand `user` and `token`, and calls `fetchNotifications()` to hydrate the notification bell.
+2. **Modal Closure & Feedback:** `AuthModal` closes (`closeAuthModal()`) and shows a confirmation toast (`Signed in as <name>` or `Welcome to AskDev, <name>!`).
+3. **Role- & Route-Based Transition:** Admins (`role === 'admin'`) route to `/admin` inside `App.jsx`'s isolated `AdminDashboard` shell; guests with a pending `redirectTo` (like `/ask`) navigate there; and regular users stay in place with all authenticated capabilities unlocked.
