@@ -39,3 +39,9 @@ Plaintext passwords are never stored or leaked anywhere in AskDev:
 - **Hidden Schema Projection (`server/models/User.js`):** `passwordHash` carries `select: false`, preventing ordinary queries from returning hashes unless login explicitly opts in with `.select('+passwordHash')`.
 - **Anti-Enumeration Verification:** Login checks credentials with `bcrypt.compare()` and returns an identical generic `401` (*"Invalid email or password"*) for both unknown emails and wrong passwords.
 - **Safe Demo Seeding (`server/utils/authSeed.js`):** When `ENABLE_DEMO_AUTH === 'true'` outside production, `ensureSeededPasswords()` hashes demo account passwords with bcrypt (`10` rounds).
+
+## 5. Twelve Built-In Avatars & XSS Validation
+
+To give newcomers an expressive identity without requiring image uploads, I created **12 preset SVG avatars** with client selection and server sanitization:
+
+- **12 Inline SVG Avatars (`client/src/lib/avatars.js`):** `PRESET_AVATARS` defines 12 custom avatars built via `svgUri(bg, accent, inner)` as UTF-8 `data:image/svg+xml;charset=utf-8,...` URIs for instant offline rendering: **Emerald Bot** (`askdev-bot`), **Indigo Owl** (`indigo-owl`), **Cyber Visor** (`cyber-visor`), **Amber Fox** (`amber-fox`), **Coral Cat** (`terminal-cat`), **Code Shell** (`mint-terminal`), **Astro Dev** (`violet-astro`), **Sky Panda** (`sky-panda`), **Pixel Spark** (`crimson-pixel`), **Solar Node** (`gold-orb`), **Teal Tux** (`teal-penguin`), and **Night Ninja** (`slate-ninja`).
