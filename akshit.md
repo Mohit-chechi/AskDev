@@ -111,3 +111,8 @@ Once a question is validated, attributed via JWT, indexed for weighted search, a
 - **Identity & Routing:** `authorId` (JWT-bound `User` ref), `title` (max `150` chars), `slug` (unique lowercase).
 - **Format & Media:** `postType`, `mediaType`, `mediaUrl`, `codeSnippet`, `codeLanguage`.
 - **Polls & Resolution:** `pollOptions` (`text`, `votes`), `votedBy` (`userId`, `optionIndex`), `acceptedAnswerId`, `status` (`open` / `closed`).
+
+## 10. Media Upload Pipeline Specs
+- **Storage Engine:** `multer.diskStorage` writing sanitized filenames to `server/uploads/`.
+- **Payload Limit:** `25 MB` (`25 * 1024 * 1024` bytes) enforced in `server/routes/upload.js`.
+- **MIME Classification:** `deriveMediaType` maps uploads to `gif`, `image`, `video`, or `doc`.
