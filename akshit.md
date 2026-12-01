@@ -92,3 +92,7 @@ Once answers arrive via `POST /api/questions/:questionId/answers`, only the orig
 ## 6. Hands-Off Post-Publication Boundary
 
 Once a question is validated, attributed via JWT, indexed for weighted search, and optionally resolved by answer pinning, ownership cleanly hands off—leaving moderation, flags, and social interactions decoupled on top of the persisted `Question` and `Answer` models.
+
+## 7. Contributor & Module Scope
+- **GitHub:** `a-gk-190`
+- **Core Files:** `Question.js`, `Answer.js`, `questions.js`, `answers.js`, `upload.js`, `slug.js`
