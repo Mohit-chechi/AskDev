@@ -125,3 +125,7 @@ Once a question is validated, attributed via JWT, indexed for weighted search, a
 - **Weighted Text Index:** `{ title: "text", body: "text" }` with `{ weights: { title: 3, body: 1 } }`.
 - **Relevance Sort:** `GET /api/questions?search=...` projects `{ score: { $meta: "textScore" } }` and sorts by `textScore` then `createdAt: -1`.
 - **Compound Feed Indexes:** `{ status: 1, createdAt: -1 }`, `{ status: 1, voteScore: -1 }`, and `{ status: 1, answerCount: 1 }`.
+
+## 13. Answer Acceptance Reputation Rules
+- **On Accept:** Awards `+15` (`ACCEPT_ANSWER_AUTHOR`) to the answer author and `+2` (`ACCEPT_ANSWER_ASKER`) to the question author.
+- **On Unaccept or Switch:** Deducts prior acceptance bonuses atomically and sends an `accept` notification on new acceptance.
