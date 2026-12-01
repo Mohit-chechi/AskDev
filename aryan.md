@@ -47,3 +47,10 @@ To give newcomers an expressive identity without requiring image uploads, I crea
 - **12 Inline SVG Avatars (`client/src/lib/avatars.js`):** `PRESET_AVATARS` defines 12 custom avatars built via `svgUri(bg, accent, inner)` as UTF-8 `data:image/svg+xml;charset=utf-8,...` URIs for instant offline rendering: **Emerald Bot** (`askdev-bot`), **Indigo Owl** (`indigo-owl`), **Cyber Visor** (`cyber-visor`), **Amber Fox** (`amber-fox`), **Coral Cat** (`terminal-cat`), **Code Shell** (`mint-terminal`), **Astro Dev** (`violet-astro`), **Sky Panda** (`sky-panda`), **Pixel Spark** (`crimson-pixel`), **Solar Node** (`gold-orb`), **Teal Tux** (`teal-penguin`), and **Night Ninja** (`slate-ninja`).
 - **Avatar Picker (`client/src/components/ui/AvatarPicker.jsx`):** Embedded in `RegisterPage.jsx` and `AuthModal.jsx`, it displays a 6-column grid (`grid-cols-6`), active selection rings, a preview header, and a **Shuffle** button powered by `getRandomPresetAvatar(value)` that avoids repeating the current avatar.
 - **Backend Avatar Validation (`server/utils/avatar.js`):** `validateAvatarUrl()` caps length at `12000` characters, allows only `https://`, `/uploads/`, or `data:image/svg+xml` payloads, and blocks `<script`, `on*=` attributes, `javascript:`, and `<foreignObject` to prevent SVG XSS attacks.
+
+## 6. Login Spam Limits & Abuse Protection
+
+To protect auth endpoints against brute-force guessing and registration spam, I enforced rate limiting across server and client:
+
+- **IP Rate Limiter (`server/middleware/rateLimiter.js`):** Built with `express-rate-limit`, `authLimiter` wraps `POST /api/auth/login` and `POST /api/auth/register` with a **15-minute window** (`windowMs: 15 * 60 * 1000`) capped at **30 requests per IP** (`1000` in `NODE_ENV === 'test'`). Exceeding the cap returns HTTP `429` with `RateLimit-*` headers and *"Too many authentication attempts from this IP, please try again after 15 minutes."* A companion `mutationLimiter` caps write endpoints at 100 requests per 15 minutes.
+- **UI Submission Lock:** All login and registration forms guard against double-clicks using a `submitting` state lock.
