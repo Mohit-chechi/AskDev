@@ -20,6 +20,10 @@ export function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitting) return;
+    if (!email.trim() || !password) {
+      setErrorMsg('Please enter both your email address and password.');
+      return;
+    }
     setErrorMsg('');
     setSubmitting(true);
     try {
@@ -71,7 +75,11 @@ export function LoginPage() {
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+          <div
+            role="alert"
+            aria-live="polite"
+            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium"
+          >
             {errorMsg}
           </div>
         )}
@@ -86,6 +94,7 @@ export function LoginPage() {
               <input
                 id="login-email"
                 type="email"
+                autoComplete="email"
                 required
                 autoFocus
                 value={email}
@@ -105,6 +114,7 @@ export function LoginPage() {
               <input
                 id="login-password"
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
