@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 select-none cursor-pointer',
   {
     variants: {
       variant: {
@@ -35,11 +35,12 @@ export const Button = React.forwardRef(
     return (
       <button
         ref={ref}
+        aria-busy={isLoading ? 'true' : undefined}
         className={cn(buttonVariants({ variant, size, className }))}
         disabled={disabled || isLoading}
         {...props}
       >
-        {isLoading && <Loader2 className="w-4 h-4 animate-spin text-current" />}
+        {isLoading && <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin text-current" />}
         {children}
       </button>
     );
